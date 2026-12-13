@@ -1,0 +1,102 @@
+{
+  "axioms": {
+    "TBeta.church_rosser": [
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.compare_words": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.distinct_depths": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.open_no_fix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.word_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "chen_audit": {
+    "TBeta.G2.coreW_not_fix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.G2.sigma_zero_control": [
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.N.shape_of_alive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.Restate.theorem_1": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.Restate.theorem_1_BM": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_x": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fixed_point_combinator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_weak_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exit_code": 0,
+  "fresh_replay": "CheckStandalone",
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mode": "standalone",
+  "packages": {},
+  "scanned_modules": 15,
+  "sha256": {
+    "formal/CheckStandalone.lean": "24f2ccda2b0ddb9ea0ab34bd19841942a1fa8cb4208fbc899f318ec23a4b0da9",
+    "formal/Compare.lean": "9287c96e3c864dc7668a7068ea3d209d72de974ef1ef2b01fb090bfb8eab65e3",
+    "formal/Prefix.lean": "7db5fc593f7cd134f5704243451beeea3e6f6290df5de1d829bafa9e09b59bd0",
+    "scripts/verify.py": "094b4b90f6057fbcdfa6c65578f3cb9dbafa09be69410268f71d3d9fa1ed32dc",
+    "sources/min2_final5.tar.gz": "70d869915b1294807708ba0835bc73cc8ffa9dc35ed74276a53dcadf2443acab"
+  }
+}

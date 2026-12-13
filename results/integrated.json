@@ -1,0 +1,242 @@
+{
+  "axioms": {
+    "Papers.arxiv_2609_21765.bm_no_fixedPointCombinator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.bm_not_weakEq_iterApp_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.bmi_no_fixedPointCombinator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.bmi_not_weakEq_iterApp_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.bmi_px_trace_second_strictMono": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.nonuniformFix_reflTransGen_iterApp": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.statmanTerm_reduces_iterApp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Papers.arxiv_2609_21765.traceInv_eq_of_weakEq_bmi": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.church_rosser": [
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.bm_no_lambda": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.depth_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.encode_shift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.encode_subst": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.no_beta": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.no_betaEta": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.problem_5_1": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Bridge.project": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Heads.classification": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Heads.construct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Heads.impossible": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Weak.beta_to_betaEta": [],
+    "TLCA4.Weak.bii_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Weak.bm_directed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Weak.bmi_directed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Weak.simulate": [
+      "propext"
+    ],
+    "TLCA4.Weak.statman_boundary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Weak.weak_to_beta": [
+      "propext"
+    ],
+    "TLCA4.compare_words": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.distinct_depths": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.open_no_fix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.word_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "chen_audit": {
+    "TBeta.G2.coreW_not_fix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.G2.sigma_zero_control": [
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.N.shape_of_alive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.Restate.theorem_1": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.Restate.theorem_1_BM": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_var": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_x": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fix_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_fixed_point_combinator": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TBeta.no_weak_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exit_code": 0,
+  "fresh_replay": "CheckIntegrated",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mode": "integrated",
+  "packages": {
+    "Cli": "50810f72af7618bee62fe9800dc26e806c188703",
+    "LeanSearchClient": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "PaperLib": "73c76b4ba5589d4214cc55baeacc7d3984d29c86",
+    "Qq": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "TauCeti": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
+    "aesop": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "batteries": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "cslib": "22b39634cb3dc80d829683ad1f65c5680b722309",
+    "cslib-frontier": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+    "importGraph": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "plausible": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "proofwidgets": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+  },
+  "scanned_modules": 26,
+  "sha256": {
+    "formal/Bridge.lean": "c410a8749072bdc138101091ebf0414b622dbba28c5e87d3a88761cb5626b1fb",
+    "formal/CheckIntegrated.lean": "630d68e545d69be82a33e9ddce66550ad62fe5631076d26812c6507069dee218",
+    "formal/CheckStandalone.lean": "24f2ccda2b0ddb9ea0ab34bd19841942a1fa8cb4208fbc899f318ec23a4b0da9",
+    "formal/Compare.lean": "9287c96e3c864dc7668a7068ea3d209d72de974ef1ef2b01fb090bfb8eab65e3",
+    "formal/Prefix.lean": "7db5fc593f7cd134f5704243451beeea3e6f6290df5de1d829bafa9e09b59bd0",
+    "formal/Weak.lean": "401e27616cd3a81f9fc87c71f18217337cb8421587066168f065f4f746ccc9af",
+    "formal/Words.lean": "b8e8b7e0bd3e9685b6414c2d9c6a53ffabeff5ac8d548445d4d217e0a36e2487",
+    "scripts/verify.py": "094b4b90f6057fbcdfa6c65578f3cb9dbafa09be69410268f71d3d9fa1ed32dc",
+    "sources/deepmind.sha256": "fc2221facc5008f2f5c3c53c493a0ad36447ad73e5c41f0d53ab10a1de38eec2",
+    "sources/min2_final5.tar.gz": "70d869915b1294807708ba0835bc73cc8ffa9dc35ed74276a53dcadf2443acab"
+  }
+}

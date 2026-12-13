@@ -1,6 +1,6 @@
 # Verification record
 
-Verification snapshot for 13 December 2026. The research question and planned checks are in [the task note](research/problem.md). See the [proof](paper/proof.md), [sources](sources/README.md) and [review record](reviews/README.md).
+Verification snapshot for 13 December 2026. The research question and planned checks are in [the task note](research/problem.md). See the [paper](output/pdf/tlca-4.pdf), [LaTeX source](paper/tlca-4.tex), [sources](sources/README.md) and [review record](reviews/README.md).
 
 ## Result and ownership
 
@@ -50,4 +50,4 @@ For Statman’s closed term, Lean verifies that the root has one binder and each
 
 All the listed negative results, the string results and the infinite Böhm-tree equality have Lean proofs. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
 
-The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty. Human review and public release are deferred.
+The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty. The LaTeX source and matching PDF are public on GitHub. Human review remains deferred.

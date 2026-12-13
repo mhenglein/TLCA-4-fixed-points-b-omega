@@ -27,8 +27,21 @@ including steps under binders.
 5. Check the weak and lambda statements, positive examples and exact axiom sets
    from fresh build outputs. Seek independent mathematical and Lean review.
 
-## Follow-up
+## Completed follow-up
 
-Formalize the infinite Böhm tree of Statman’s example, including the exact branches and the scope of the root binder. Run both pinned verification modes automatically on the private GitHub repository and check the results against the saved receipts. Human review comes later.
+Lean now checks [Statman’s infinite Böhm tree](../formal/Statman.lean)
+and [the scope of the root binder](../formal/Bindings.lean).
+[GitHub Actions](../.github/workflows/verify.yml) runs both pinned verification
+modes and compares the results with the saved receipts.
 
-No claim of publication, priority or human review.
+## Standing publication task
+
+For this and every later update of the project paper, keep the editable
+[LaTeX source](../paper/tlca-4.tex) and [matching PDF](../output/pdf/tlca-4.pdf)
+together on the public default branch. Include all required local inputs,
+the build command and both direct links in the README. Build from clean
+source with bounded resources, inspect the PDF and verify the files and
+links on GitHub before reporting completion. Preserve the original research
+objectives, attribution and distinction between formal proofs and commentary.
+
+Human review is deferred. No priority claim or external submission.

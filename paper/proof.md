@@ -22,7 +22,7 @@ For λ conversion replace B, M and I by λf.λg.λa.f (g a), λa.a a and λa.a. 
 
 ## Who proved what?
 
-[Imamura](https://arxiv.org/abs/2609.21765v3) proved the weak result. [Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) gives the stronger result in an AI-assisted preprint and formalizes the closed case. This note checks those proofs, formalizes Chen’s open case and classifies equations with strings of variable heads. It makes no priority claim.
+[Takuma Imamura](https://arxiv.org/abs/2609.21765v3) proved the weak result. [Zhiyang Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) gives the stronger result in an AI-assisted preprint and formalizes the closed case. This note checks those proofs, formalizes Chen’s open case and classifies equations with strings of variable heads. It makes no priority claim.
 
 ---
 
@@ -40,7 +40,9 @@ For a terminating run retain the final normal term. For an infinite run retain t
 
 In an application u v the strategy first works on u. If this never ends, its trace is the answer. If u finishes at U and v diverges, add the x count of U to each first coordinate of v’s trace. If both finish at U and V, continue on U V. Finite preliminary records disappear. Thus the value of a product depends only on the two values.
 
-For B f g a, consider the first divergent argument. If it is f, both sides give its trace unchanged. For g, both add the count of the normal f. For a, both add the combined counts of normal f and g. With three normal arguments the strategy takes the B step itself. For M a with divergent a, the left copy in a a already determines the trace. For I a it is again the trace of a. For normal a the strategy takes the indicated step. Thus each rule preserves the value. The product calculation extends this to both children, and equality survives reversal and chaining.
+This product rule lets us replace any terminating argument by its normal form on both sides. For B f g a, consider the first divergent argument. If it is f, both sides give its trace unchanged. For g, both add the count of the normal form of f. For a, both add the combined counts of the normal forms of f and g. With three normal arguments the strategy takes the B step itself.
+
+For M a with divergent a, the left copy in a a already determines the trace. For I a it is again the trace of a. For normal a the strategy takes the indicated step. Thus each rule preserves the value. The product calculation extends this to both children, and equality survives reversal and chaining.
 
 ## Compare the two sides
 
@@ -102,9 +104,9 @@ The endpoints become Y′ x and xʳ (Y′ x) with Y′ closed over BMI. Chen exc
 
 ## A classification for one string
 
-Write w[t] for a string of variable heads around t. For example, the string z x u gives z (x (u t)). The empty string changes nothing. For each w there exists an x-free applicative Y with
+Write w[t] for a string of variable heads around t. For example, the string z x u gives z (x (u t)). The empty string changes nothing. With FV(Y) denoting the free variables of Y, the test is
 
-> Y x = w[Y x]          if and only if          x does not occur in w.
+> (∃ Y. x ∉ FV(Y) and Y x = w[Y x]) if and only if x does not occur in w.
 
 Use either forward reduction or weak conversion over BM or BMI, with parameters allowed. The same test holds for β and βη conversion of the translations.
 
@@ -114,7 +116,7 @@ Use either forward reduction or weak conversion over BM or BMI, with parameters 
 
 > Y x →* g Y x = B f Y x → f (Y x) →* w[Y x].
 
-For w = z this gives Y = M (B (B z) M). The free z is essential to this example. It gives no closed solution of the original problem.
+For w = z with z ≠ x this gives Y = M (B (B z) M). The free z is essential to this example. It gives no closed solution of the original problem.
 
 ---
 
@@ -128,13 +130,13 @@ Suppose a u and b v are convertible, with a and b free variables. By Church-Ross
 
 Cancel the common initial segment one head at a time. Different next letters are impossible. If one string is exhausted, the equation is the one-string problem, in one order or the other. Page 5 gives necessity and a witness. Conversely, put that witness back under the common heads by congruence. If both strings end together, any candidate works.
 
-In particular, for a fixed x-free Y all the terms xⁿ (Y x) occupy different conversion classes as n varies. A shared initial x is harmless. For example, the strings x and x z admit the witness for z, whereas z and z x admit none. The two-string result concerns symmetric conversion. Reversing an equation need not preserve a directed path.
+In particular, for a fixed x-free Y all the terms xⁿ (Y x) occupy different conversion classes as n varies. A shared initial x is harmless. For example, the strings x and x z admit the witness for z ≠ x, whereas z and z x admit none. The two-string result concerns symmetric conversion. Reversing an equation need not preserve a directed path.
 
 ## What Lean connects
 
-[DeepMind’s formalization](https://github.com/google-deepmind/formal-papers-2026/tree/704d409a167f1834d9c4b31e8c03bba27373ed83/arxiv/2609.21765) uses named free variables and numbered bound variables. [Chen’s proof](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2) uses one free symbol and indices. At binder depth d the translation keeps bound indices and x. A parameter assigned number k becomes index k + d. The shift and substitution lemmas prove preservation of β and η steps, including under binders. Only preservation toward Chen’s calculus is needed to refute an equation.
+[Google DeepMind’s formalization](https://github.com/google-deepmind/formal-papers-2026/tree/704d409a167f1834d9c4b31e8c03bba27373ed83/arxiv/2609.21765) uses named free variables and numbered bound variables. [Chen’s proof](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2) uses one free symbol and indices. At binder depth d the translation keeps bound indices and x. A parameter assigned number k becomes index k + d. The shift and substitution lemmas prove preservation of β and η steps, including under binders. Only preservation toward Chen’s calculus is needed to refute an equation.
 
-Lean checks the literal negation of DeepMind’s Problem 5.1, the two-string theorem with natural-number parameters and the full Böhm-tree calculation on the next page.
+Lean checks the literal negation of DeepMind’s statement of Imamura’s Problem 5.1, the two-string theorem with natural-number parameters and the full Böhm-tree calculation on the next page.
 
 Codex prepared this note and the extra Lean proofs. The reviews are internal AI reviews. Human peer review remains pending.
 
@@ -156,7 +158,7 @@ Record n, y and k at the root. Lean stores numbered variables as de Bruijn indic
 
 ## Why the choice of reduct is harmless
 
-Every β step from a head normal form acts inside one argument. Church-Rosser joins any two head normal forms of convertible terms. At the join their labels and arities agree, and corresponding arguments are β-convertible. The same argument transports existence of a head normal form across conversion. Induction on the address now shows that each observation is independent of the choice. Only the address must get shorter.
+Every β step from a head normal form acts inside one argument. Church-Rosser joins any two head normal forms of β-convertible terms. At the join their labels and arities agree, and corresponding arguments are β-convertible. The same argument transports existence of a head normal form across conversion. Induction on the address now shows that each observation is independent of the choice. Only the address must get shorter.
 
 ## Apply the test to T
 

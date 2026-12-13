@@ -10,7 +10,7 @@ M A → A A = B x M A → x (M A).
 
 The construction uses x. A uniform selector would have to choose Y first and satisfy Y x = x (Y x) at a fresh x. The negative result covers every x-free finite BMI term Y, even with other parameters, and every positive power xʳ (Y x).
 
-[Seven-page proof](output/pdf/tlca-4.pdf) · [Readable source](paper/proof.md) · [Source history and pins](sources/README.md) · [Reviews](reviews/README.md) · [Status](STATE.md)
+[Editable LaTeX](paper/tlca-4.tex) · [Seven-page PDF](output/pdf/tlca-4.pdf) · [Reading copy](paper/proof.md) · [Source history and pins](sources/README.md) · [Reviews](reviews/README.md) · [Status](STATE.md)
 
 ## What was checked
 
@@ -25,7 +25,7 @@ The construction uses x. A uniform selector would have to choose Y first and sat
 
 ## What the infinite tree shows
 
-Statman’s example T passes a weaker test for being a fixed-point combinator. Both T x and x (T x) have the infinite tree x (x (x …)). They remain distinct under βη conversion. Ordinary Böhm trees are invariant under β. They need not be invariant under η.
+Statman’s example T gives different answers under ordinary Böhm-tree equality and βη conversion. Both T x and x (T x) have the infinite tree x (x (x …)). They remain distinct under βη conversion. Ordinary Böhm trees are invariant under β. They need not be invariant under η.
 
 [The tree definition](formal/Boehm.lean) covers every finite path in a possibly infinite tree. A node records the binder count, head variable and arity. A divergent child with no head normal form is different from an absent child. Lean proves that the infinite unary tree occurs exactly when every finite unary prefix can be reached by forward β reduction.
 
@@ -33,11 +33,24 @@ Statman’s example T passes a weaker test for being a fixed-point combinator. B
 
 ## An extension proved here
 
-Read a string as nested variable heads, so z x wraps a term t as z (x t). For a given string w, **some x-free Y solves Y x = w[Y x] exactly when w omits x**. Parameters other than x may occur in Y. This holds even if a positive witness must use only B, M and parameters and unfold by forward reduction. [The six readings are checked together](formal/Words.lean).
+Read a string as nested variable heads, so z x wraps a term t as z (x t). For weak reduction, weak conversion and λ conversion under β or βη, **some x-free Y solves Y x = w[Y x] exactly when w omits x**. Parameters other than x may occur in Y. This holds even if a positive witness must use only B, M and parameters and unfold by forward reduction. [The six readings are checked together](formal/Words.lean).
 
 For example, Y = M (B (B z) M) satisfies Y x →* z (Y x). Inserting x to ask for z (x (Y x)) rules out every candidate.
 
 For β and βη, two strings can agree on the same Y x for some x-free Y exactly when one extends the other by a suffix omitting x. This includes equality of the strings. [The two-string theorem](formal/Compare.lean) also gives pairwise distinction of all depths xⁿ (Y x) for each fixed candidate.
+
+## Build the paper
+
+[The LaTeX file](paper/tlca-4.tex) contains all the text, equations, formatting and references. It is the source of the [PDF](output/pdf/tlca-4.pdf). The Markdown version is a reading copy.
+
+Use Python 3.9 or later and Tectonic 0.17.0 with the default TeX bundle v33. Run these commands from the project root.
+
+```sh
+python3 scripts/render.py
+python3 scripts/render.py --check
+```
+
+The first command rebuilds the PDF. To verify the existing PDF without replacing it, run only the second command. [The build script](scripts/render.py) compiles in a fresh directory and fixes the PDF timestamp. Tectonic downloads packages and fonts on first use. Add `--only-cached` to build offline once they are cached.
 
 ## Automated verification
 
@@ -45,7 +58,7 @@ For β and βη, two strings can agree on the same Y x for some x-free Y exactly
 
 ## Replay locally
 
-The portable ZIP contains the proof, source files, both upstream releases and recorded checks. It omits compilers, package caches and build outputs. After unzipping, verify the contents with `shasum -a 256 -c CHECKSUMS.sha256` from the enclosed directory.
+The [portable ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-local.zip) contains the LaTeX, PDF, Lean sources, both upstream releases and recorded checks. It omits compilers, package caches and Lean build outputs. After unzipping, verify the contents with `shasum -a 256 -c CHECKSUMS.sha256` from the enclosed directory.
 
 Run from this directory with Python 3.9 or later, Git and the indicated Lean toolchains.
 
@@ -60,6 +73,6 @@ The verifier recognizes Lean under `~/.local/share/lean/<version>/bin`, or throu
 
 [Standalone receipt](results/standalone.json) · [Integrated receipt](results/integrated.json) · [Verifier](scripts/verify.py)
 
-The receipts record the exact axiom set of each audited theorem and hashes of the inputs. After changing proof inputs, run `python3 scripts/verify.py all --record` and inspect the results. With all intended files tracked, run `python3 scripts/package.py --write` to refresh the manifest and portable ZIP. Run `python3 scripts/package.py` to check them in a Git checkout. The optional [PDF renderer](scripts/render.py) uses ReportLab, Linux Libertine and Noto Sans. Set `TLCA_FONTS` to the directory of LibreOffice TrueType fonts if the bundled runtime is absent.
+The receipts record the exact axiom set of each audited theorem and hashes of the inputs. After changing proof inputs, run `python3 scripts/verify.py all --record` and inspect the results. After any paper or proof update, track all intended files and run `python3 scripts/package.py --write` to refresh the manifest and portable ZIP. Run `python3 scripts/package.py` to check them in a Git checkout.
 
 Codex prepared this note, the extra Lean proofs and the verification workflow. The internal mathematical and Lean reviews do not establish priority or human peer review.

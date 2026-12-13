@@ -1,101 +1,52 @@
-"""Render the seven-page proof from its Markdown source with ReportLab."""
-import html
+#!/usr/bin/env python3
+"""Build the TLCA 4 paper from LaTeX or check the published PDF byte for byte."""
+import argparse
 import os
 from pathlib import Path
-import re
-from reportlab.lib.colors import HexColor
-from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfgen.canvas import Canvas
-from reportlab.platypus import Paragraph
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 
-root = Path(__file__).resolve().parents[1]
-dep = Path.home() / ".cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless"
-fonts = Path(os.environ["TLCA_FONTS"]) if "TLCA_FONTS" in os.environ else next(dep.rglob("fonts/truetype"))
-for name, stem in [("Book", "LinLibertine_R_G"), ("Strong", "LinLibertine_RB_G"),
-                   ("Heading", "NotoSans-Bold"), ("Label", "NotoSans-Regular")]:
-    pdfmetrics.registerFont(TTFont(name, str(fonts / (stem + ".ttf"))))
-pdfmetrics.registerFontFamily("Book", normal="Book", bold="Strong")
-
-source = (root / "paper/proof.md").read_text()
-dest = root / "output/pdf/tlca-4.pdf"
-dest.parent.mkdir(parents=True, exist_ok=True)
-canvas = Canvas(str(dest), pagesize=A4, invariant=1)
-canvas.setTitle("Fixed points from B and omega | TLCA Problem 4")
-canvas.setAuthor("Codex | Local research note")
-canvas.setSubject("Weak, beta and beta-eta conversion for the BMI basis")
-W, H = A4
-left = 55
-width = W - 2 * left
-ink = "#1B2D3B"
-teal = "#00655C"
-muted = "#516578"
-sections = ["QUESTION", "WEAK CONVERSION", "GROWTH", "LAMBDA CONVERSION", "ONE STRING", "TWO STRINGS", "BÖHM TREES"]
-blocks = source.strip().split("\n\n---\n\n")
-assert len(blocks) == len(sections)
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "paper/tlca-4.tex"
+PDF = ROOT / "output/pdf/tlca-4.pdf"
+WORK = ROOT / "work"
 
 
-def inline(s):
-    escaped = html.escape(s)
-    for expr in ("p[Y x] = q[Y x]", "z (x (u t))", "F = M A", "x (Y x)", "Y x", "A₀ Aₙ"):
-        escaped = escaped.replace(expr, expr.replace(" ", "&#160;"))
-    escaped = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escaped)
-    return re.sub(r"\[([^\]]+)\]\((https://[^)]+)\)",
-                  r'<link href="\2" color="#00655C"><u>\1</u></link>', escaped)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare without replacing the PDF")
+    parser.add_argument("--only-cached", action="store_true", help="Use cached TeX packages only")
+    args = parser.parse_args()
 
+    WORK.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=WORK, prefix="paper-") as folder:
+        tmp = Path(folder)
+        shutil.copyfile(SOURCE, tmp / SOURCE.name)
+        # Fix the PDF timestamp and keep the input filename independent of the checkout.
+        env = dict(os.environ, SOURCE_DATE_EPOCH="1797120000", RAYON_NUM_THREADS="1", TMPDIR=folder)
+        env.setdefault("TECTONIC_CACHE_DIR", str(WORK / "tectonic-cache"))
+        cmd = ["tectonic", "--untrusted", "--keep-logs"]
+        if args.only_cached:
+            cmd.append("--only-cached")
+        subprocess.run(cmd + [SOURCE.name], cwd=tmp, env=env, timeout=180, check=True)
 
-def text(x, y, s, font, size, color=ink, right=False):
-    canvas.setFillColor(HexColor(color))
-    canvas.setFont(font, size)
-    fn = canvas.drawRightString if right else canvas.drawString
-    fn(x, y, s)
+        log = (tmp / SOURCE.with_suffix(".log").name).read_text(errors="replace")
+        problems = [s for s in log.splitlines() if s.startswith(
+            ("Overfull ", "Missing character:", "LaTeX Warning:", "LaTeX Font Warning:"))]
+        if problems:
+            raise SystemExit("\n".join(problems))
 
-
-def rule(y):
-    canvas.setStrokeColor(HexColor("#CAD7DA"))
-    canvas.setLineWidth(0.55)
-    canvas.line(left, y, W-left, y)
-
-
-body = ParagraphStyle("body", fontName="Book", fontSize=13.1, leading=17.6, textColor=HexColor(ink))
-eq = ParagraphStyle("eq", fontName="Book", fontSize=14, leading=18, textColor=HexColor(teal),
-                    alignment=TA_CENTER)
-for index, page in enumerate(blocks):
-    text(left, H - 43, "TLCA    /    PROBLEM  4", "Heading", 9.1, teal)
-    text(W-left, H - 43, sections[index], "Label", 9, muted, True)
-    rule(H - 53)
-    rule(51)
-    text(left, 34, "Local research note    /    13 December 2026", "Label", 8.6, muted)
-    text(W-left, 34, f"{index + 1}   /   {len(blocks)}", "Heading", 9, teal, True)
-    y = H - 72
-    for chunk in page.strip().split("\n\n"):
-        if chunk.startswith("# "):
-            title = chunk[2:]
-            assert pdfmetrics.stringWidth(title, "Heading", 23) < width
-            text(left, y-20, title, "Heading", 23)
-            y -= 39
-        elif chunk.startswith("## "):
-            text(left, y-13, chunk[3:], "Heading", 12.1, teal)
-            y -= 23
-        elif chunk.startswith("> "):
-            s = re.sub(r" {2,}", "&#160;" * 5, inline(chunk[2:]))
-            p = Paragraph(s, eq)
-            _, h = p.wrap(width-16, H)
-            y -= h + 12
-            canvas.setFillColor(HexColor("#EFF6F4"))
-            canvas.rect(left, y, width, h+14, stroke=0, fill=1)
-            p.drawOn(canvas, left+8, y+7)
-            y -= 11
+        built = tmp / PDF.name
+        if args.check:
+            if not PDF.is_file() or built.read_bytes() != PDF.read_bytes():
+                raise SystemExit("PDF mismatch. Check the toolchain and rebuild with scripts/render.py")
+            print("PASS: clean LaTeX build matches the published PDF byte for byte")
         else:
-            p = Paragraph(inline(chunk), body)
-            _, h = p.wrap(width, H)
-            y -= h
-            p.drawOn(canvas, left, y)
-            y -= 8.5
-    print(f"page {index+1} ends {y-51:.1f} points above footer")
-    assert y > 62, "text crosses footer"
-    canvas.showPage()
-canvas.save()
+            PDF.parent.mkdir(parents=True, exist_ok=True)
+            built.replace(PDF)
+            print(f"Wrote {PDF.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

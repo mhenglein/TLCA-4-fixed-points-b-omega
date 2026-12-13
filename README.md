@@ -4,24 +4,26 @@
 
 [TLCA Problem 4](https://tlca.di.unito.it/opltlca/opltlcasu11.html) asks whether B and ω can build one expression `Y` that finds a fixed point of any input `x`.
 
-**No.** Choose `Y` before seeing `x`, and the equation `Y x = x (Y x)` is impossible. This holds under weak conversion and under β or βη conversion of the corresponding λ terms. Adding the identity I still gives no solution.
+**No.** Choose `Y` before seeing `x`, and the equation `Y x = x (Y x)` is impossible. Adding the identity I still gives no solution.
 
-## What the paper adds
+- **Prior work.** [Takuma Imamura](https://arxiv.org/abs/2609.21765v3) proved this for weak conversion. [Zhiyang Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) proved it for β and βη conversion of the corresponding λ terms.
+- **Our contribution.** We classify chains of variables, verify Chen’s handwritten step for terms with parameters, and formalize [Statman’s infinite Böhm tree](formal/Statman.lean).
+- **Status.** Lean checks all three negative results and the extensions below. [Human review is pending](reviews/README.md). We make no priority claim.
 
-Allow `Y` to use variables other than `x`, such as `z`. Write `R = Y x`. Which chains of variables can we apply to `R` and get `R` back?
+## Which chains work?
 
-**A solution exists exactly when the chain leaves out `x`.** For example, `Y = ω (B (B z) ω)` gives `R = z R`.
+Allow `Y` to use variables other than `x`, such as `z`. Write `R = Y x`.
 
-For two chains, cancel matching outer variables. Under β or βη conversion, a solution exists exactly when one chain is then empty and the rest contains no `x`.
+[One chain](formal/Words.lean) can give back `R` exactly when it leaves out `x`. For example, `Y = ω (B (B z) ω)` gives `R = z R`.
+
+For [two chains](formal/Compare.lean), cancel matching outer variables. Under β or βη conversion, a solution exists exactly when one chain is then empty and the rest contains no `x`.
 
 | Equation | Can it hold? | Reason |
 | --- | --- | --- |
-| `x R = x (z R)` | Yes | Cancel the outer `x`. We can choose `Y` so that `R = z R`. |
-| `z R = z (x R)` | No | Cancel the outer `z`. That leaves the original problem. |
+| `x R = x (z R)` | Yes | Cancel `x`. The example above gives `R = z R`. |
+| `z R = z (x R)` | No | Cancel `z`. That leaves the original problem. |
 
-Pages 5–6 give the [one-chain proof](formal/Words.lean) and the [two-chain rule](formal/Compare.lean). Page 7 explains why [Statman’s example](formal/Statman.lean) works if we compare infinite Böhm trees.
-
-[Imamura](https://arxiv.org/abs/2609.21765v3) proved the weak result. [Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) gave the λ result. We replay Google DeepMind’s and Chen’s Lean proofs and verify Chen’s handwritten argument for terms with parameters.
+Pages 5–6 give the proofs. Page 7 shows how two terms can have identical infinite Böhm trees and still differ under βη conversion.
 
 ## Reproduce the work
 
@@ -35,4 +37,4 @@ With both [Lean toolchains installed](STATE.md#replay-the-proofs), run `python3 
 
 [GitHub checks](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/workflows/verify.yml) · [Portable ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-local.zip) · [Sources and attribution](sources/README.md) · [Internal AI reviews](reviews/README.md)
 
-Codex prepared the paper and additional Lean proofs. Human review is pending. We make no priority claim.
+Codex prepared the paper and additional Lean proofs. The checks replay Google DeepMind’s formalization of Imamura’s proof and Chen’s Lean development.

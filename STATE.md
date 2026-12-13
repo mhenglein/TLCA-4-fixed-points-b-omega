@@ -2,6 +2,14 @@
 
 Verification snapshot for 13 December 2026. The research question and planned checks are in [the task note](research/problem.md). See the [paper](output/pdf/tlca-4.pdf), [LaTeX source](paper/tlca-4.tex), [sources](sources/README.md) and [review record](reviews/README.md).
 
+## Publication record
+
+The [paper commit `f090425`](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commit/f090425b92d07277c912518b48499b7453d992c6) on 13 December 2026 put the seven-page LaTeX paper first and retired the duplicate draft. The [PDF address](output/pdf/tlca-4.pdf) is unchanged. The former [draft link](paper/proof.md) now points to the PDF and source. The [review record](reviews/README.md) links to the original text.
+
+A clean build of the public LaTeX reproduced the public PDF byte for byte with Tectonic 0.17.0. The PDF SHA-256 is `26d3057752c09f15fbf1754289a729391eb8ae732c4a741999397eae97968f26`. See the [Lean checks for that commit](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/runs/49119843254) and [main branch history](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commits/main/).
+
+At cleanup, only `main` existed locally and on GitHub. There were no open issues or pull requests. No proof changes or branch deletions were needed. The original problem and the stated extensions have complete Lean proofs. Human review is deferred. [Scope limits](#remaining-limits) apply.
+
 ## Results and attribution
 
 The answer to TLCA 4 is **no**. Both ω and M send an argument to its self-application. Weak equational conversion permits either direction at each step. Its failure also excludes a path using contractions alone. Both conclusions remain valid with I. Ordinary β and βη conversion give the same negative answer after λ translation.
@@ -76,4 +84,4 @@ After changing proof inputs, run `python3 scripts/verify.py all --record` and in
 
 All the listed negative results, the chain results and the infinite Böhm-tree equality have Lean proofs. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
 
-The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty. The LaTeX source and matching PDF are public on GitHub. Human review remains deferred.
+The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty.

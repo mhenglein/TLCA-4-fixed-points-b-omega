@@ -78,46 +78,56 @@
 
 \paperpage{QUESTION}{Fixed points from B and ω}
 
-Given a function \(x\), set \(A=\B\,x\,\M\) and \(F=\M\,A\).
-Here \(\M\) is the original \(\omega\). Two steps suffice to make a fixed point of \(x\).
-\displaybox{F=\M\,A \to A\,A=\B\,x\,\M\,A \to x\,(\M\,A)=x\,F}
-
-The recipe for \(F\) already uses \(x\).
+A fixed point of \(x\) is a term \(F\) with \(F=x\,F\).
+Can we build a single expression \(Y\) from \(\B\) and \(\omega\) that
+finds a fixed point for any input \(x\)? This is
 \href{https://tlca.di.unito.it/opltlca/opltlcasu11.html}{TLCA Problem 4},
-submitted by Richard Statman and attributed to Raymond Smullyan, asks for one
-closed application tree \(Y\) that works for a fresh \(x\).
+submitted by Richard Statman and attributed to Raymond Smullyan.
+\displaybox{Y\,x \;\stackrel{?}{=}\; x\,(Y\,x)}
 
-\subhead{The answer is no}
-Take any finite term \(Y\) built by application from \(\B,\M,\I\) and variables
-other than \(x\). For every integer \(r\geq 1\) the following terms are distinct
-under weak conversion and under both \(\beta\) and \(\beta\eta\) conversion of
-their ordinary \(\lambda\) translations.
-\displaybox{Y\,x \qquad\qquad x^r(Y\,x)}
+\textbf{No.} The equation fails under weak conversion, even if we add the
+identity \(\I\). It also fails under \(\beta\) and \(\beta\eta\) conversion
+after translation to ordinary \(\lambda\) terms.
 
-Here \(x^0 t=t\) and \(x^{n+1}t=x\,(x^n t)\). Application groups to the left.
-The original problem takes \(r=1\), drops \(\I\) and allows no variables in \(Y\).
+\subhead{Why the order of choice matters}
+Write \(\M\) for the original \(\omega\). Once we know \(x\), put
+\(A=\B\,x\,\M\) and \(F=\M\,A\). Two steps give a fixed point.
+\displaybox{F=\M\,A \to A\,A=\B\,x\,\M\,A \to x\,(\M\,A)=x\,F}
+This construction already uses \(x\). The question requires us to choose
+\(Y\) before we see \(x\). In fact, even if \(Y\) is any finite application
+of \(\B,\M,\I\) and other variables, \(Y\,x\) cannot equal \(x^r(Y\,x)\)
+for any \(r\geq 1\). Here \(x^0t=t\) and \(x^{n+1}t=x\,(x^n t)\).
 
-\subhead{Which equality?}
-Weak reduction contracts \(\B\,f\,g\,a\) to \(f\,(g\,a)\), \(\M\,a\) to
-\(a\,a\), or \(\I\,a\) to \(a\), anywhere in an application tree.
-Directed unfolding asks for a finite forward path from \(Y\,x\) to \(x\,(Y\,x)\).
-Weak conversion also permits backwards steps. Excluding conversion excludes
-directed unfolding. Excluding a forward path alone leaves open the possibility
-of a zigzag.
+\subhead{Which steps count?}
+Application groups to the left. Weak reduction uses these rules anywhere
+in a term.
+\displaybox{\B\,f\,g\,a\to f\,(g\,a)\qquad \M\,a\to a\,a\qquad \I\,a\to a}
+A directed unfolding uses only forward steps. Weak conversion also
+permits backward steps. If conversion fails, forward unfolding is impossible too.
 
-For \(\lambda\) conversion replace \(\B,\M,\I\) by
+For \(\lambda\) conversion, replace \(\B,\M,\I\) by
 \(\lambda f.\lambda g.\lambda a.f\,(g\,a)\), \(\lambda a.a\,a\) and
-\(\lambda a.a\). A \(\beta\) step substitutes an argument into a body without
-capturing variables. An \(\eta\) step contracts \(\lambda a.u\,a\) to \(u\)
-if \(a\) is absent from the free variables of \(u\). Both systems allow steps
-under binders and conversion in both directions.
+\(\lambda a.a\). A \(\beta\) step substitutes an argument without capturing
+variables. An \(\eta\) step contracts \(\lambda a.u\,a\) to \(u\) when
+\(a\) is not free in \(u\). Conversion allows steps under binders and in
+both directions.
 
 \subhead{Who proved what?}
 \href{https://arxiv.org/abs/2609.21765v3}{Takuma Imamura} proved the weak result.
 \href{https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc}{Zhiyang Chen}
-gives the stronger result in an AI-assisted preprint and formalizes the closed
-case. This note checks those proofs, formalizes Chen’s open case and classifies
-equations with strings of variable heads. It makes no priority claim.
+gave the \(\lambda\) result in an AI-assisted preprint and formalized the
+closed case. We replay both Lean proofs, formalize Chen’s argument for
+terms with parameters and classify equations with chains of variables.
+
+With parameters allowed, a chain can replace the outer \(x\) in the
+equation exactly when that chain contains no \(x\).
+
+\par\medskip
+{\sffamily\bfseries\fontsize{10bp}{13bp}\selectfont
+\hyperlink{page.2}{2–3\enspace Weak proof}\hfill
+\hyperlink{page.4}{4\enspace Lambda proof}\hfill
+\hyperlink{page.5}{5–6\enspace Chains}\hfill
+\hyperlink{page.7}{7\enspace Böhm trees}\par}
 
 \paperpage{WEAK CONVERSION}{Why the weak equation fails}
 
@@ -126,10 +136,15 @@ rule’s left side. A normal term has none. Always contract the leftmost redex
 whose proper parts are normal. The run is deterministic.
 
 \subhead{Record each duplication}
-At \(\M\,A\) record \((p,q)\). Count the occurrences of \(x\) strictly before
-this redex for \(p\), and inside \(A\) for \(q\). Every infinite run has
-infinitely many records, since \(\B\) and \(\I\) steps alone strictly decrease
-the leaf count.
+Just before contracting \(\M\,A\), record a pair \((p,q)\).
+Count the occurrences of \(x\) before the redex for \(p\) and inside \(A\)
+for \(q\). For example, with \(A=\B\,x\,\M\), adding another outer \(x\)
+changes only the first count.
+\displaybox{x\,(\M\,A)\ \text{ records } (1,1)
+  \qquad x\,(x\,(\M\,A))\ \text{ records } (2,1)}
+
+Every infinite run has infinitely many records. Each \(\B\) or \(\I\)
+step removes a leaf, so a run without further duplications must stop.
 
 For a terminating run retain the final normal term. For an infinite run retain
 the sequence of pairs up to deletion of a finite prefix on either side. The
@@ -142,8 +157,8 @@ add the \(x\) count of \(U\) to each first coordinate of \(v\)’s trace.
 If both finish at \(U\) and \(V\), continue on \(U\,V\). Finite preliminary
 records disappear. Thus the value of a product depends only on the two values.
 
-This product rule lets us replace any terminating argument by its normal
-form on both sides. For \(\B\,f\,g\,a\), consider the first divergent argument. If it is \(f\),
+We may therefore replace each terminating argument by its normal form.
+For \(\B\,f\,g\,a\), consider the first divergent argument. If it is \(f\),
 both sides give its trace unchanged. For \(g\), both add the count of the
 normal form of \(f\). For \(a\), both add the combined counts of the normal
 forms of \(f\) and \(g\). With three normal arguments the strategy takes the
@@ -163,8 +178,9 @@ remaining case is \(Y\) finishing at \(P\) while \(P\,x\) diverges.
 
 \paperpage{GROWTH}{Why the copied argument grows}
 
-Start from normal \(P\) applied to \(x\). Every redex contains the rightmost
-leaf \(x\). Indeed, this holds initially. In \(\B\,a\,b\,c\to a\,(b\,c)\),
+Reduction introduces no new variables, so the normal form \(P\) of \(Y\)
+is \(x\)-free. Starting from \(P\,x\), every redex contains the rightmost
+leaf \(x\). This holds initially because \(P\) is normal. In \(\B\,a\,b\,c\to a\,(b\,c)\),
 the new applications \(b\,c\) and \(a\,(b\,c)\) both contain the last leaf
 of \(c\). At \(\I\) that argument remains. At \(\M\) the two copies are
 normal and their new application contains the last leaf of the right copy.
@@ -197,11 +213,11 @@ For each \(n\) one duplication and \(n+1\) composition steps give
 \displaybox{\M\,A_n \to A_n\,A_n \many x^n(A_0\,A_n) \to x^n(\M\,A_{n+1}).}
 
 The first three duplications record \((0,1)\), \((0,2)\), \((1,3)\).
-Each round prints \(n\) more heads. Hence \(T\,x\) exposes arbitrarily many
-\(x\)’s. Its infinite unary Böhm tree, the tree of successive head
-observations, equals that of \(x\,(T\,x)\). In any theory identifying equal
-Böhm trees \(T\) works. The \(\lambda\) proof below still separates them
-at \(\beta\eta\).
+Round \(n\) adds \(n\) more copies of \(x\) at the front. We can therefore
+reach any finite number of leading \(x\)’s. The two terms \(T\,x\) and
+\(x\,(T\,x)\) have the same infinite Böhm tree
+(\hyperlink{page.7}{page 7}). They still differ under \(\beta\eta\)
+conversion. The next page explains why.
 
 \paperpage{LAMBDA CONVERSION}{What changes for λ terms}
 
@@ -226,7 +242,7 @@ redexes and survives \(\beta\) reduction. Church--Rosser gives a common
 reduct, so the equation between the words already holds at \(\beta\).
 Chen does not use this inference for arbitrary BMI terms.
 
-\subhead{A count that survives every β step}
+\subhead{A count preserved by β steps in this family}
 Iteration of the equation would expose \(x\) at every depth. Chen’s shape
 theorem uses this to reach a term \(L[a\,a]\) by \(\beta\) conversion.
 It has \(a=\lambda y.c[D\,D]\) with \(D=\lambda w.d[y\,w]\). The lists
@@ -248,101 +264,107 @@ A common reduct cannot have both values. The formal proof checks closure
 under all \(\beta\) steps and uniqueness of the reading, including reductions
 inside the two factors.
 
-\paperpage{ONE STRING}{Open candidates and mixed heads}
+\paperpage{ONE CHAIN}{Fixed points for a chain of variables}
 
-Use Chen’s checked closed theorem. The symbol \(x\) is free. All other free
-variables are parameters, and \(Y\) may contain any finite number of them.
-Substitute \(\I\) for each of these parameters throughout a proposed
-conversion. Every \(\beta\) step survives capture-avoiding substitution.
-The \(\eta\) side condition survives because \(\I\) is closed.
-Congruence, reversal and transitivity therefore survive too.
+Choose \(Y\) before seeing \(x\). We now allow \(Y\) to depend on other
+variables, called parameters. Write \(R=Y\,x\). For a finite chain \(w\)
+of variables, let \(w[R]\) apply the variables from the outside in.
+For example, \(z\,x\,u\) gives \(z\,(x\,(u\,R))\).
+The empty chain gives \(R\).
 
-The endpoints become \(Y' x\) and \(x^r(Y' x)\) with \(Y'\) closed over BMI.
-Chen excludes this for every \(r\geq 1\). This proves the open case.
-In Lean, \code{Bridge.encode} first maps free names to the reserved \(x\)
-or free indices. The \code{closeVars} operation instantiates one index at a time.
-Each step follows by abstracting both sides, applying both to \(\I\) and
-contracting. Only the endpoints need a common finite bound. Conversion
-permits arbitrary intermediate terms.
-
-\subhead{A classification for one string}
-Write \(w[t]\) for a string of variable heads around \(t\). For example,
-the string \(z\,x\,u\) gives \(z\,(x\,(u\,t))\). The empty string changes
-nothing. With \(\operatorname{FV}(Y)\) denoting the free variables of \(Y\), the test is
+\subhead{The test for one chain}
+For each chain, we may choose a different finite term \(Y\) built by
+application from \(\B,\M\), parameters and optionally \(\I\).
+Write \(\operatorname{FV}(Y)\) for its free variables.
 \displaybox{\bigl(\exists Y.\; x\notin\operatorname{FV}(Y) \,\land\, Y\,x=w[Y\,x]\bigr)
   \quad\Longleftrightarrow\quad x\text{ does not occur in }w.}
 
-Use either forward reduction or weak conversion over BM or BMI, with
-parameters allowed. The same test holds for \(\beta\) and \(\beta\eta\)
-conversion of the translations.
+This test works for forward reduction and weak conversion over BM or BMI.
+It also works for \(\beta\) and \(\beta\eta\) conversion of the translations.
 
-\textbf{Necessity.} First embed BM into BMI. Each forward path gives weak
-conversion, and every weak step has a forward \(\beta\) simulation. In the
-\(\lambda\) terms replace each parameter by \(\I\). All those heads
-disappear by \(\beta\) contraction. If \(x\) occurs \(r\) times in \(w\),
-this contradicts the closed theorem for \(r\geq 1\). No \(\I\) is needed
-in the original BM syntax.
+\subhead{Why an occurrence of x rules out a solution}
+Embed BM into BMI if needed. Every forward step gives a weak equation.
+Each weak contraction translates to a sequence of forward \(\beta\) steps,
+so a weak equation gives a \(\beta\) equation.
 
-\textbf{Sufficiency.} For the empty string use \(Y=\B\) and zero steps.
-Otherwise form \(f\) by taking the last letter and successively composing
-the preceding letters on the left with \(\B\). Thus \(f\,t\) reduces to
-\(w[t]\). Put \(g=\B\,f\) and \(Y=\M\,(\B\,g\,\M)\). Neither uses \(x\).
-The two steps from page 1 give \(Y\many g\,Y\). Hence
+In the proposed \(\lambda\) conversion replace each parameter by \(\I\).
+Capture-avoiding substitution preserves \(\beta\) steps. It preserves the
+\(\eta\) condition because \(\I\) is closed. Each parameter in the chain
+now disappears by \(\beta\) contraction. If \(w\) contains \(r\) copies of
+\(x\), the result is \(Y' x=x^r(Y' x)\) for a closed BMI term \(Y'\).
+Chen’s theorem rules this out for every \(r\geq 1\).
+A chain of \(r\) copies of \(x\) gives Chen’s open case.
+
+Lean performs each substitution by abstracting both sides over the same
+index, applying both to \(\I\) and contracting. Only the endpoints need a
+common finite bound on the parameter indices. Intermediate terms are
+unrestricted.
+
+\subhead{How to build a solution when x is absent}
+For the empty chain choose \(Y=\B\) and take zero steps. Otherwise form
+\(f\) by starting at the last letter and composing the preceding letters
+on the left with \(\B\). Then \(f\,t\many w[t]\). Set \(g=\B\,f\) and
+\(Y=\M\,(\B\,g\,\M)\). Neither uses \(x\).
+The two steps on \hyperlink{page.1}{page 1} give \(Y\many g\,Y\), so
 \displaybox{Y\,x \many g\,Y\,x = \B\,f\,Y\,x \to f\,(Y\,x) \many w[Y\,x].}
 
-For \(w=z\) with \(z\ne x\) this gives \(Y=\M\,(\B\,(\B\,z)\,\M)\).
-The free \(z\) is essential to this example. It gives no closed solution of
-the original problem.
+For \(w=z\) with \(z\ne x\), take \(Y=\M\,(\B\,(\B\,z)\,\M)\).
+Then \(R\many z\,R\). The free parameter \(z\) is essential here.
+Inserting \(x\) to ask for \(R=z\,(x\,R)\) rules out every candidate.
 
-\paperpage{TWO STRINGS}{Comparing two strings}
+\paperpage{TWO CHAINS}{When can two chains agree?}
 
-For two finite strings \(p\) and \(q\) of variable heads there is an
-\(x\)-free BMI term \(Y\) satisfying \(p[Y\,x]=q[Y\,x]\) at \(\beta\) or
-\(\beta\eta\) exactly when one string is an initial segment of the other
-and the remaining suffix contains no \(x\).
+Take two finite chains \(p\) and \(q\) of variables. Can we choose an
+\(x\)-free BMI term \(Y\), with parameters allowed, so that
+\(p[Y\,x]=q[Y\,x]\) under \(\beta\) or \(\beta\eta\) conversion?
 
-\subhead{Proof by cancellation}
-Suppose \(a\,u\) and \(b\,v\) are convertible, with \(a\) and \(b\) free
-variables. By Church--Rosser both reduce to one term. Neither the head nor
-the whole application can contract. Every step is inside the argument.
-The common reduct must have both \(a\) and \(b\) as its head.
-Thus \(a=b\) and \(u\) and \(v\) are convertible.
+\textbf{Cancel the matching outer variables.} A solution exists exactly
+when at least one chain is then empty and the rest contains no \(x\).
+If both are empty, every candidate works.
 
-Cancel the common initial segment one head at a time. Different next letters
-are impossible. If one string is exhausted, the equation is the one-string
-problem, in one order or the other. Page 5 gives necessity and a witness.
-Conversely, put that witness back under the common heads by congruence.
-If both strings end together, any candidate works.
+\subhead{The position of x matters}
+Let \(R=Y\,x\) and \(z\ne x\). Compare these two equations after cancellation.
+\displaybox{\begin{alignedat}{3}
+ x\,R &= x\,(z\,R) &\quad &\Longleftrightarrow\quad R=z\,R
+   &\qquad &\text{possible}\\[3bp]
+ z\,R &= z\,(x\,R) & &\Longleftrightarrow\quad R=x\,R
+   & &\text{impossible}
+\end{alignedat}}
+The witness on \hyperlink{page.5}{page 5} solves the first equation.
+In the second, cancelling \(z\) leaves the original obstruction.
 
-In particular, for a fixed \(x\)-free \(Y\) all the terms \(x^n(Y\,x)\)
-occupy different conversion classes as \(n\) varies. A shared initial \(x\)
-is harmless. For example, the strings \(x\) and \(x\,z\) admit the witness
-for \(z\ne x\), whereas \(z\) and \(z\,x\) admit none. The two-string
-result concerns symmetric conversion. Reversing an equation need not
-preserve a directed path.
+\subhead{Why cancellation works}
+Suppose \(a\,u\) and \(b\,v\) are convertible, where \(a,b\) are free
+variables. By Church--Rosser both reduce to a common term. Every step
+must occur inside the argument, so the head of the common term is both
+\(a\) and \(b\). Hence \(a=b\) and \(u,v\) are convertible.
 
-\subhead{What Lean connects}
+Repeat until one chain ends or two heads disagree. Different heads are
+impossible. If one chain ends, the one-chain test applies in either order.
+Conversely, restore the cancelled variables around a solution by congruence.
+This proof uses symmetric conversion. A directed path need not reverse.
+
+For each fixed \(x\)-free \(Y\), it follows that all \(x^n(Y\,x)\) are
+pairwise distinct under both conversions.
+
+\subhead{What Lean checks}
 \href{https://github.com/google-deepmind/formal-papers-2026/tree/704d409a167f1834d9c4b31e8c03bba27373ed83/arxiv/2609.21765}{Google DeepMind’s formalization}
-uses named free variables and numbered bound variables.
-\href{https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2}{Chen’s proof}
-uses one free symbol and indices. At binder depth \(d\) the translation
-keeps bound indices and \(x\). A parameter assigned number \(k\) becomes
-index \(k+d\). The shift and substitution lemmas prove preservation of
-\(\beta\) and \(\eta\) steps, including under binders. Only preservation
-toward Chen’s calculus is needed to refute an equation.
+uses named free variables. To translate into
+\href{https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2}{Chen’s syntax},
+our \code{Bridge.encode} keeps \(x\) and bound indices. It maps a parameter
+numbered \(k\) at depth \(d\) to index \(k+d\). This preserves \(\beta\)
+and \(\eta\) steps under binders. The open-case proof uses \code{closeVars} to replace
+one index at a time by \(\I\), as on \hyperlink{page.5}{page 5}.
 
-Lean checks the literal negation of DeepMind’s statement of Imamura’s
-Problem 5.1, the two-string theorem with natural-number parameters and the
-full Böhm-tree calculation on the next page.
-
-Codex prepared this note and the extra Lean proofs. The reviews are internal
-AI reviews. Human peer review remains pending.
+Lean checks the negative answer to Imamura’s Problem 5.1 as formulated
+by DeepMind. It also checks the two-chain theorem with natural numbers
+for parameter names.
 
 \paperpage{BÖHM TREES}{Why the infinite trees agree}
 
-Statman’s example separates two tests. Its \(\lambda\) translation fails the
-\(\beta\eta\) equation, yet the following equality of Böhm trees holds at
-every address.
+Statman’s \(T=\B\,\M\,(\B\,(\B\,\M)\,\B)\) fails the \(\beta\eta\)
+equation, yet its two sides have identical ordinary Böhm trees. Thus
+\(T\) works in any theory identifying terms with equal Böhm trees.
 \displaybox{\BT(T\,x)=\BT(x\,(T\,x))=x\,(x\,(x\,\cdots))}
 
 \subhead{How to read a tree}
@@ -353,25 +375,23 @@ The empty address is the root. Seek a \(\beta\) reduct in head normal form,
 which has this shape for a variable \(y\).
 \displaybox{\lambda a_1\ldots a_n.\,y\,u_0\ldots u_{k-1}}
 
-Record \(n,y,k\) at the root. Lean stores numbered variables as de Bruijn
-indices. A separate lookup counts all binders along the path to tell a bound
-variable from a free one. For \(0\leq i<k\), child \(i\) has the tree of
-argument \(i\). All other indices lead outside the tree. If there is no
-head normal form, the root is a single bottom node with no children. For
-example, \(\lambda a.a\,x\,(\M\,\M)\) has two children. Child 0 is \(x\).
-Child 1 is bottom because \(\M\,\M\) only contracts to itself.
-Child 2 is absent.
+Record \(n,y,k\). The tree stores raw de Bruijn indices. A separate
+scope check counts binders along the path to resolve each index. Child \(i\) is the tree
+of \(u_i\) for \(0\leq i<k\). Other children are absent. A term with no
+head normal form gives a bottom node with no children. For example, in
+\(\lambda a.a\,x\,(\M\,\M)\), child 0 is \(x\), child 1 is bottom because
+\(\M\,\M\) only contracts to itself, and child 2 is absent.
 
 \subhead{Why the choice of reduct is harmless}
 Every \(\beta\) step from a head normal form acts inside one argument.
 Church--Rosser joins any two head normal forms of \(\beta\)-convertible terms.
 At the join their labels and arities agree, and corresponding arguments are
-\(\beta\)-convertible. The same argument transports existence of a head
-normal form across conversion. Induction on the address now shows that
-each observation is independent of the choice. Only the address must get shorter.
+\(\beta\)-convertible. The same argument preserves existence of a head
+normal form. Induction on the length of the address now shows that the
+choice of reduct cannot change any observation.
 
 \subhead{Apply the test to T}
-Page 3 gives every finite prefix \(x^n\) around a remainder. The standalone
+\hyperlink{page.3}{Page 3} gives every finite prefix \(x^n\) around a remainder. The standalone
 proof uses \(\beta\) conversion for the rounds. The integrated proof also
 verifies the forward paths. For any address, take one more head than its
 length. If every child number is zero, we reach \(x\) with one child and no
@@ -381,9 +401,15 @@ none of these answers. Conversely, an infinite unary tree forces a reduct
 by forward \(\beta\) reduction.
 
 The closed term \(T\) exposes \(\lambda a.\M\,((\B\,(\B\,\M)\,\B)\,a)\)
-in two \(\beta\) steps. Its body is \(\beta\)-equal to \(T\,a\). The root
-binds \(a\) once. Counting the binders along any valid path shows that every
-head refers to this same outer binder. Lean checks both the closed tree and
-the equation above.
+in two \(\beta\) steps. Its body is \(\beta\)-equal to \(T\,a\). Lean checks the equation above
+and proves that every head of the closed tree refers to the same outer
+binder.
+
+\par\medskip
+{\sffamily\fontsize{9.6bp}{13bp}\selectfont\color{muted}
+Codex prepared this note and the additional Lean proofs.
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/formal}{Lean sources}
+and \href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/reviews/README.md}{internal AI reviews}
+are available. Human review is pending. We make no priority claim.\par}
 \label{lastpage}
 \end{document}

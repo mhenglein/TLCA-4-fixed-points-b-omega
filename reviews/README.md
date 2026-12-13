@@ -4,7 +4,7 @@
 
 ## Mathematical review
 
-The reviewer independently located Chen’s work and examined the route through the first argument, the restricted use of η, the terminating search for the copying shape and the integer invariant. The reviewer also read the [proof](../paper/proof.md) against the new Lean modules. No fatal mathematical issue was reported.
+The reviewer independently located Chen’s work and examined the route through the first argument, the restricted use of η, the terminating search for the copying shape and the integer invariant. The reviewer also checked the [original draft](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/48b7c36eda3f6a0223f407317cca7f9e74b70c77/paper/proof.md) against the new Lean modules. The [current paper](../output/pdf/tlca-4.pdf) is typeset from [LaTeX](../paper/tlca-4.tex). No fatal mathematical issue was reported.
 
 - **Open terms.** Substitution must cover repeated parameters and gaps in their indices. The note now explains the order of `Bridge.encode` and `closeVars`. A bound on the endpoints suffices even if a conversion introduces new intermediate terms.
 - **BM has no I.** The proof now embeds BM into BMI and passes to λ conversion before replacing the other free names by I. The positive BM witness uses no I.

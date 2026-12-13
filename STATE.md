@@ -2,7 +2,7 @@
 
 Verification snapshot for 13 December 2026. The research question and planned checks are in [the task note](research/problem.md). See the [paper](output/pdf/tlca-4.pdf), [LaTeX source](paper/tlca-4.tex), [sources](sources/README.md) and [review record](reviews/README.md).
 
-## Result and ownership
+## Results and attribution
 
 The answer to TLCA 4 is **no**. Both ω and M send an argument to its self-application. Weak equational conversion permits either direction at each step. Its failure also excludes a path using contractions alone. Both conclusions remain valid with I. Ordinary β and βη conversion give the same negative answer after λ translation.
 
@@ -18,11 +18,33 @@ The following statements fix the exact scope. In every negative pointwise statem
 | Infinite trees | [Boehm](formal/Boehm.lean) proves β invariance and the equivalence with finite prefixes. [Statman](formal/Statman.lean) computes both the applied and closed trees. [Bindings](formal/Bindings.lean) resolves ancestors. [Weak](formal/Weak.lean) connects the exact upstream term in `statman_boehm`. |
 | Extension developed here | [Words](formal/Words.lean), `TLCA4.Heads.classification` handles strings of variable heads with six readings. [Compare](formal/Compare.lean), `TLCA4.compare_words` handles two strings at β and βη. No priority claim. |
 
-In the string results, the candidate is existential and can depend on the string. Other free variables are allowed. For each *fixed* x-free Y all the depths xⁿ (Y x) are pairwise distinct. The two-string theorem uses a distinguished x and natural numbers for other names. It makes no assertion about arbitrary λ contexts or directed paths between two strings.
+For the chain results, we ask whether a candidate exists. The choice can depend on the chain. Other free variables are allowed. For each *fixed* x-free Y all the depths xⁿ (Y x) are pairwise distinct. The two-chain theorem uses a distinguished x and natural numbers for other names. It makes no assertion about arbitrary λ contexts or directed paths between two strings.
 
-## Check evidence
+## Rebuild the paper
 
-Run [the verifier](scripts/verify.py) from the project directory with `python3 scripts/verify.py all --compare`. Existing receipts are replaced only with `--record` and only on success of the corresponding mode. Build logs and intermediate files stay in `work/`. The logs identify which root was replayed. Each [receipt](results/) gives the compiler version and commit, input hashes, dependency revisions, exact axiom lists, replay root and exit code.
+The [LaTeX source](paper/tlca-4.tex) contains the entire paper, including its formatting, equations and references. The [build script](scripts/render.py) copies that file into a fresh directory and fixes the PDF timestamp. Use Python 3.9+ and Tectonic 0.17.0 with its default TeX bundle v33.
+
+- To check the existing [PDF](output/pdf/tlca-4.pdf) byte for byte without overwriting it, run `python3 scripts/render.py --check`.
+- To regenerate it, run `python3 scripts/render.py`. Tectonic downloads missing packages and fonts on first use. Add `--only-cached` once they are cached to work offline.
+
+The [portable ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-local.zip) contains the paper, its source, the Lean files, both upstream releases and the saved checks. It omits compilers, package caches and Lean build outputs. After extracting it, run `shasum -a 256 -c CHECKSUMS.sha256` inside the enclosed directory.
+
+## Replay the proofs
+
+Use Python 3.9+, Git and the Lean versions below. Run these commands from the project root, or run `python3 scripts/verify.py all --compare` for both.
+
+```sh
+python3 scripts/verify.py standalone --compare
+python3 scripts/verify.py integrated --compare
+```
+
+The standalone run uses Lean 4.33.1, the bundled Chen archive and no external library. It covers the closed proof, the open case, the chain results and the full Böhm-tree example in Chen’s syntax. The integrated run adds the DeepMind development, Imamura’s original weak result, Problem 5.1 and the forward reductions. It uses Lean 4.36.0 and fetches missing pinned packages from GitHub.
+
+[The verifier](scripts/verify.py) looks for Lean in `~/.local/share/lean/<version>/bin` or uses Elan on `PATH`. Override the binary directories with `LEAN_4_33_1_BIN` and `LEAN_4_36_0_BIN`. It checks compiler commits and creates a new directory under `work/` for each run. Only pinned package checkouts and their build caches are reused.
+
+## Read the results
+
+[Each saved result](results/) lists the compiler version and commit, input hashes, dependency revisions, exact axiom sets, kernel replay root and exit code. The comparison leaves the saved results unchanged. Build logs and intermediate files stay in `work/`.
 
 | Mode | Compiler | Fresh root | Local reports | Chen reports | Distinct names |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -44,10 +66,14 @@ For Statman’s closed term, Lean verifies that the root has one binder and each
 
 ## GitHub checks
 
-[The two jobs](.github/workflows/verify.yml) use Ubuntu 24.04, a commit-pinned checkout action and SHA-256 pins for the Linux Lean archives. Each run checks the file manifest, loads a clean toolchain and executes the same replay command as the local verifier. The integrated job fetches the pinned dependencies. The comparison allows the platform string in the Lean banner to differ. The compiler version, commit and release build, input hashes, exact axioms, dependency revisions, proof scan count, replay root and exit code must match.
+[GitHub Actions](.github/workflows/verify.yml) runs both jobs on pushes to `main`, on pull requests and on manual requests. The jobs use Ubuntu 24.04, a commit-pinned checkout action and SHA-256 pins for the Linux Lean archives. Each run checks the file manifest, loads a clean toolchain and executes the same replay command as the local verifier. The integrated job fetches the pinned dependencies. The comparison allows the platform string in the Lean banner to differ. The compiler version, commit and release build, input hashes, exact axioms, dependency revisions, proof scan count, replay root and exit code must match.
+
+## Update the package
+
+After changing proof inputs, run `python3 scripts/verify.py all --record` and inspect both results. For a paper change, rebuild from LaTeX and inspect the PDF. Once Git tracks the intended files, use `python3 scripts/package.py --write` to update the manifest and ZIP, then `python3 scripts/package.py` to verify them.
 
 ## Remaining limits
 
-All the listed negative results, the string results and the infinite Böhm-tree equality have Lean proofs. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
+All the listed negative results, the chain results and the infinite Böhm-tree equality have Lean proofs. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
 
 The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty. The LaTeX source and matching PDF are public on GitHub. Human review remains deferred.

@@ -10,7 +10,7 @@ The reviewer independently located Chen’s work and examined the route through 
 - **BM has no I.** The proof now embeds BM into BMI and passes to λ conversion before replacing the other free names by I. The positive BM witness uses no I.
 - **η and redexes.** The explanation now limits Chen’s η argument to the certified family of terms. It also names the applications created by a B contraction in Imamura’s argument.
 - **Scope of cancellation.** The two-string proof cancels free variable heads after Church-Rosser. This reasoning would fail for arbitrary heads. The reviewer checked that the statement uses only variables and that the one-string witness is open for a nonempty string.
-- **Boundary example.** The statement about equal Böhm trees is an inference on paper. Lean checks every finite depth of actual β reduction as well as the failure of the βη equation.
+- **Boundary example.** At the original review, the statement about equal Böhm trees was an inference on paper. The follow-up below adds the formal tree semantics.
 
 ## Lean review
 
@@ -22,3 +22,13 @@ The reviewer traced the upstream definitions of the bases, freshness, closedness
 - All 13 dependency checkouts passed a separate check including untracked files. The verifier now requires `git status --porcelain --untracked-files=all` to be empty before the integrated build. Git-ignored build caches remain reusable.
 
 A final read-through confirmed the four mathematical clarifications and the stricter dependency check. The Lean reviewer also identified a pending link to the status record. That file is now included. The [status record](../STATE.md) distinguishes exact Lean results, explanatory arguments and limits.
+
+## Follow-up on infinite trees
+
+Two internal AI reviews covered [the observation semantics](../formal/Boehm.lean), [the example](../formal/Statman.lean) and the final theorem in [Weak](../formal/Weak.lean). Neither reported a remaining error in the mathematical statement.
+
+- The mathematical reviewer asked how an index at a child refers to a binder above it. The tree retains the raw indices and binder counts. [Bindings](../formal/Bindings.lean) now resolves them against the full path. The test under one binder checks that index 0 refers to that binder and index k + 1 denotes the original free variable k. The proof checks the outer binder of closed T at every depth.
+- The reviewer also flagged coverage of the new binding module. [CheckStandalone](../formal/CheckStandalone.lean) imports it, the integrated root imports those checks, and the verifier includes its hash and two axiom reports. The integrated run also checks the list of local Lean modules.
+- The Lean reviewer confirmed that the tree observations use β head normal forms. Ordinary trees need not be η-invariant. The tree proof uses β conversion for the rounds. The earlier directed theorem gives actual β reductions in the named translation. The cross-check identifies the two presentations of T by definition.
+
+The follow-up reviews were read-only for the Lean sources. One reviewer also prepared the first workflow draft. The final workflow uses the Linux Lean archives directly. Human review is deferred.

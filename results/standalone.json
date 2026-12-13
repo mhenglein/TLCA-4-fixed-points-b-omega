@@ -1,5 +1,15 @@
 {
   "axioms": {
+    "Controls.bottom_control": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Controls.branch_control": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "TBeta.church_rosser": [
       "Quot.sound",
       "propext"
@@ -10,6 +20,62 @@
       "propext"
     ],
     "TBeta.no_fix_xr": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.alive_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.bt_beta": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.child": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.root": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.scope_control": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.statman_binding": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.statman_boundary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.statman_closed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.statman_unary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.unary_depth": [],
+    "TLCA4.Boehm.unary_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Boehm.unsolvable": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -91,12 +157,15 @@
   "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
   "mode": "standalone",
   "packages": {},
-  "scanned_modules": 15,
+  "scanned_modules": 18,
   "sha256": {
-    "formal/CheckStandalone.lean": "24f2ccda2b0ddb9ea0ab34bd19841942a1fa8cb4208fbc899f318ec23a4b0da9",
+    "formal/Bindings.lean": "c61a8ff60ef0fcd1cc0917bbb14ce72f0736a5de66973572111e4490213a009e",
+    "formal/Boehm.lean": "4229ee0d4e409aad8a0aa3a0dbde05f0f68fa109caaca185ba330b881f7a24e8",
+    "formal/CheckStandalone.lean": "e83b6331d51238b552585b717465287ca8971c18a1839352316d63da9d7067e4",
     "formal/Compare.lean": "9287c96e3c864dc7668a7068ea3d209d72de974ef1ef2b01fb090bfb8eab65e3",
     "formal/Prefix.lean": "7db5fc593f7cd134f5704243451beeea3e6f6290df5de1d829bafa9e09b59bd0",
-    "scripts/verify.py": "094b4b90f6057fbcdfa6c65578f3cb9dbafa09be69410268f71d3d9fa1ed32dc",
+    "formal/Statman.lean": "4c9f6f1935946d197fc3ef143c2a1e6c6722de0764a5cd5d4ad7fb7dc6cf19fe",
+    "scripts/verify.py": "c13dae77fe76cddeedbed8a4defafe029552948ef7b64ebe94dc8e8fa0575b6a",
     "sources/min2_final5.tar.gz": "70d869915b1294807708ba0835bc73cc8ffa9dc35ed74276a53dcadf2443acab"
   }
 }

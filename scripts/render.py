@@ -1,4 +1,4 @@
-"""Render the six-page proof from its Markdown source with ReportLab."""
+"""Render the seven-page proof from its Markdown source with ReportLab."""
 import html
 import os
 from pathlib import Path
@@ -33,7 +33,7 @@ width = W - 2 * left
 ink = "#1B2D3B"
 teal = "#00655C"
 muted = "#516578"
-sections = ["QUESTION", "WEAK CONVERSION", "GROWTH", "LAMBDA CONVERSION", "ONE STRING", "TWO STRINGS"]
+sections = ["QUESTION", "WEAK CONVERSION", "GROWTH", "LAMBDA CONVERSION", "ONE STRING", "TWO STRINGS", "BÖHM TREES"]
 blocks = source.strip().split("\n\n---\n\n")
 assert len(blocks) == len(sections)
 

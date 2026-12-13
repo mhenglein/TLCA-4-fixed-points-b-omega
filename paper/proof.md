@@ -134,6 +134,32 @@ In particular, for a fixed x-free Y all the terms xⁿ (Y x) occupy different co
 
 [DeepMind’s formalization](https://github.com/google-deepmind/formal-papers-2026/tree/704d409a167f1834d9c4b31e8c03bba27373ed83/arxiv/2609.21765) uses named free variables and numbered bound variables. [Chen’s proof](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2) uses one free symbol and indices. At binder depth d the translation keeps bound indices and x. A parameter assigned number k becomes index k + d. The shift and substitution lemmas prove preservation of β and η steps, including under binders. Only preservation toward Chen’s calculus is needed to refute an equation.
 
-The project checks the literal negation of DeepMind’s Problem 5.1. It checks the two-string theorem with natural-number parameters. The finite-prefix result for T is checked for every depth. The Böhm-tree interpretation is a mathematical consequence outside the Lean development.
+Lean checks the literal negation of DeepMind’s Problem 5.1, the two-string theorem with natural-number parameters and the full Böhm-tree calculation on the next page.
 
-This local note and its additional proofs were prepared by Codex. The reviews are internal AI reviews. They do not supply independent human peer review.
+Codex prepared this note and the extra Lean proofs. The reviews are internal AI reviews. Human peer review remains pending.
+
+---
+
+# Why the infinite trees agree
+
+Statman’s example separates two tests. Its λ translation fails the βη equation, yet the following equality of Böhm trees holds at every address.
+
+> BT(T x) = BT(x (T x)) = x (x (x …))
+
+## How to read a tree
+
+Following [Barendregt, Definition 10.1.4](https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/LambdaCalculus/Barendregt1984TheLambdaCalculus.ItsSyntax%2BSemantics.RevisedEdition.pdf#page=117), an address is a finite list of child numbers starting from zero. The empty address is the root. Seek a β reduct in head normal form, which has this shape for a variable y.
+
+> λa₁ … aₙ. y u₀ … uₖ₋₁
+
+Record n, y and k at the root. Lean stores numbered variables as de Bruijn indices. A separate lookup counts all binders along the path to tell a bound variable from a free one. For 0 ≤ i < k, child i has the tree of argument i. All other indices lead outside the tree. If there is no head normal form, the root is a single bottom node with no children. For example, λa. a x (M M) has two children. Child 0 is x. Child 1 is bottom because M M only contracts to itself. Child 2 is absent.
+
+## Why the choice of reduct is harmless
+
+Every β step from a head normal form acts inside one argument. Church-Rosser joins any two head normal forms of convertible terms. At the join their labels and arities agree, and corresponding arguments are β-convertible. The same argument transports existence of a head normal form across conversion. Induction on the address now shows that each observation is independent of the choice. Only the address must get shorter.
+
+## Apply the test to T
+
+Page 3 gives every finite prefix xⁿ around a remainder. The standalone proof uses β conversion for the rounds. The integrated proof also verifies the forward paths. For any address, take one more head than its length. If every child number is zero, we reach x with one child and no new binder. Any other address leaves the tree. Adding one x changes none of these answers. Conversely, an infinite unary tree forces a reduct x u with the same tree at u. Repeating gives every finite prefix by forward β reduction.
+
+The closed term T exposes λa. M ((B (B M) B) a) in two β steps. Its body is β-equal to T a. The root binds a once. Counting the binders along any valid path shows that every head refers to this same outer binder. Lean checks both the closed tree and the equation above.

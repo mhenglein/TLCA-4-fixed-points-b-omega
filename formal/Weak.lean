@@ -1,4 +1,5 @@
 import Bridge
+import Statman
 
 /-! Weak steps, ordinary beta steps, and a witness at the boundary. -/
 
@@ -140,5 +141,20 @@ theorem statman_boundary (x : V) :
     obtain ⟨z, h⟩ := statmanTerm_reduces_iterApp x n
     exact ⟨z, simulate_many h⟩
   · exact no_betaEta x (statmanTermBMI_closed x) (r := 1) (Nat.le_refl _)
+
+/-- The lifted DeepMind term is definitionally the same B M (B (B M) B).
+    The only free variable is x, so we can give it any free code. -/
+theorem statman_boehm (ρ : V → Option Nat) (x : V) :
+    let tx := statmanTermBMI.app (.var x)
+    let rhs := (CombTerm.var x).app tx
+    Boehm.bt (atZero ρ tx) = Boehm.unary (ρ x) ∧
+    Boehm.bt (atZero ρ tx) = Boehm.bt (atZero ρ rhs) ∧
+    ¬ BetaEtaEq (toLambdaBMI tx) (toLambdaBMI rhs) := by
+  have same : atZero ρ statmanTermBMI = LeanJudge.Y Boehm.statman := rfl
+  refine ⟨?_, ?_, (statman_boundary x).2⟩
+  · rw [app_code, var_code, same]
+    exact Boehm.statman_unary _
+  · rw [app_code, app_code, app_code, var_code, same]
+    exact (Boehm.statman_boundary _).1
 
 end TLCA4.Weak

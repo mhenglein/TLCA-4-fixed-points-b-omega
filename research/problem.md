@@ -27,4 +27,8 @@ including steps under binders.
 5. Check the weak and lambda statements, positive examples and exact axiom sets
    from fresh build outputs. Seek independent mathematical and Lean review.
 
-This is local work. No claim of publication, priority or human review.
+## Follow-up
+
+Formalize the infinite Böhm tree of Statman’s example, including the exact branches and the scope of the root binder. Run both pinned verification modes automatically on the private GitHub repository and check the results against the saved receipts. Human review comes later.
+
+No claim of publication, priority or human review.

@@ -21,7 +21,7 @@ VERSIONS = {"standalone": ("4.33.1", "819816b2e0a3bf405af45ae5c7af2491d8f5bee6")
             "integrated": ("4.36.0", "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9")}
 REWRITE = "PaperLib/Logic/ProofTheory/Rewriting.lean"
 REWRITE_BLOB = "1cb6e093c36ed66db1cb7150dbc1edbd19f263ae"
-CHECKS = ["Prefix", "Compare", "CheckStandalone"]
+CHECKS = ["Prefix", "Compare", "Boehm", "Statman", "Bindings", "CheckStandalone"]
 MORE = ["Bridge", "Weak", "Words", "CheckIntegrated"]
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 EXCEPTIONS = {
@@ -31,6 +31,7 @@ EXCEPTIONS = {
     "TLCA4.Weak.simulate": {"propext"},
     "TLCA4.Weak.weak_to_beta": {"propext"},
     "TLCA4.Weak.beta_to_betaEta": set(),
+    "TLCA4.Boehm.unary_depth": set(),
 }
 FORBIDDEN = re.compile(r"\b(sorry|admit|axiom|unsafe|native_decide|implemented_by|extern|run_tac|run_elab)\b")
 
@@ -60,7 +61,25 @@ def audit(source, output):
     return actual
 
 
-def run(mode, record):
+def compare_receipts(actual, expected):
+    """Require identical evidence, allowing the platform triple alone to change."""
+    def normalized(receipt):
+        version, commit = VERSIONS[receipt["mode"]]
+        header = f"Lean (version {version}, "
+        footer = f", commit {commit}, Release)"
+        build = receipt["lean"]
+        require(build.startswith(header) and build.endswith(footer), "Unexpected Lean build")
+        target = build[len(header):-len(footer)]
+        require(re.fullmatch(r"[A-Za-z0-9_.-]+", target), "Unexpected Lean target")
+        return {**receipt, "lean": header + "<platform>" + footer}
+
+    a, b = normalized(actual), normalized(expected)
+    differences = sorted(key for key in a.keys() | b.keys() if key not in a or key not in b
+                         or a[key] != b[key])
+    require(not differences, f"Replay differs from the recorded receipt: {differences}")
+
+
+def run(mode, record, compare):
     full = mode == "integrated"
     version, commit = VERSIONS[mode]
     WORK.mkdir(exist_ok=True)
@@ -101,6 +120,8 @@ def run(mode, record):
     chen = out / "min2"
     require((chen / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.33.1", "Chen pin")
     inputs = [ROOT / "formal" / (n + ".lean") for n in CHECKS + (MORE if full else [])]
+    if full:
+        require(set(inputs) == set((ROOT / "formal").glob("*.lean")), "Local proof module list")
     pins = [ARCHIVE, Path(__file__).resolve()]
     external = list((chen / "TBeta").glob("*.lean")) + list((chen / "LeanJudge").glob("*.lean"))
     require(len(external) == 12, "Chen module count")
@@ -159,7 +180,7 @@ def run(mode, record):
         output = cmd("lean", "-DwarningAsError=true", "-R", f.parent, "-o", out / (f.stem + ".olean"), f)
         if f.stem.startswith("Check"):
             checks.update(audit(f, output))
-    require(len(checks) == (33 if full else 7), "Local audit count")
+    require(len(checks) == (48 if full else 21), "Local audit count")
     target = inputs[-1].stem
     print(f"Replaying {target} with all imports in a fresh Lean kernel", flush=True)
     replay = cmd("leanchecker", "--fresh", "--verbose", target)
@@ -170,16 +191,22 @@ def run(mode, record):
                "axioms": checks, "fresh_replay": target, "exit_code": 0}
     result = out / "receipt.json"
     result.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+    reference = ROOT / "results" / (mode + ".json")
+    if compare:
+        compare_receipts(receipt, json.loads(reference.read_text()))
+        print(f"Matched results/{mode}.json including axiom sets and input hashes", flush=True)
     if record:
-        (ROOT / "results").mkdir(exist_ok=True)
-        shutil.copyfile(result, ROOT / "results" / (mode + ".json"))
+        reference.parent.mkdir(exist_ok=True)
+        shutil.copyfile(result, reference)
     print(f"PASS {mode}: {len(checks)} local axiom reports, 10 upstream, fresh {target}", flush=True)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("mode", choices=["standalone", "integrated", "all"], default="all", nargs="?")
-    cli.add_argument("--record", action="store_true", help="Replace receipts in results only after passing")
+    output = cli.add_mutually_exclusive_group()
+    output.add_argument("--record", action="store_true", help="Replace receipts only after passing")
+    output.add_argument("--compare", action="store_true", help="Check against recorded receipts")
     args = cli.parse_args()
     for m in VERSIONS if args.mode == "all" else [args.mode]:
-        run(m, args.record)
+        run(m, args.record, args.compare)

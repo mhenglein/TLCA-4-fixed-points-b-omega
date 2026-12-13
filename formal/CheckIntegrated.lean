@@ -60,6 +60,7 @@ example (x : Nat) : ReflTransGen (WeakRed bmiBasis)
 #print axioms TLCA4.Weak.beta_to_betaEta
 #print axioms TLCA4.Weak.bii_gap
 #print axioms TLCA4.Weak.statman_boundary
+#print axioms TLCA4.Weak.statman_boehm
 #print axioms TLCA4.Heads.impossible
 #print axioms TLCA4.Heads.construct
 #print axioms TLCA4.Heads.classification

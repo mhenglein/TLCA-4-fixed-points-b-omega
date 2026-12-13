@@ -4,9 +4,15 @@ Verification snapshot for 13 December 2026. The research question and planned ch
 
 ## Publication record
 
-The [paper commit `f090425`](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commit/f090425b92d07277c912518b48499b7453d992c6) on 13 December 2026 put the seven-page LaTeX paper first and retired the duplicate draft. The [PDF address](output/pdf/tlca-4.pdf) is unchanged. The former [draft link](paper/proof.md) now points to the PDF and source. The [review record](reviews/README.md) links to the original text.
+The [current article](output/pdf/tlca-4.pdf) uses the [editable manuscript](paper/tlca-4.tex) and [BibTeX database](paper/references.bib). It preserves the public PDF address, moves the implementation details to Appendix A and replaces fixed page references with numbered results. Its SHA-256 digest is in [the current manifest](CHECKSUMS.sha256). The [publication instructions](AGENTS.md) apply to future manuscripts and revisions.
 
-A clean build of the public LaTeX reproduced the public PDF byte for byte with Tectonic 0.17.0. The PDF SHA-256 is `26d3057752c09f15fbf1754289a729391eb8ae732c4a741999397eae97968f26`. See the [Lean checks for that commit](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/runs/49119843254) and [main branch history](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commits/main/).
+The article builds from the two files in the [source ZIP](output/tlca-4-source.zip). All ten A4 pages were inspected after rendering. The final logs contained no typesetting or bibliography warnings. All 78 internal links resolved, and all 25 links to Lean declarations matched the pinned sources. The article retains all nine external targets from the earlier edition. See the [review findings](reviews/README.md#article-review) and the [note about access to Barendregt](sources/README.md#böhm-trees).
+
+### Earlier edition
+
+The [paper commit `f090425`](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commit/f090425b92d07277c912518b48499b7453d992c6) on 13 December 2026 put the seven-page LaTeX paper first and retired the duplicate draft. The [earlier PDF](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/output/pdf/tlca-4.pdf) remains in the repository history. The former [draft link](paper/proof.md) now points to the PDF and source. The [review record](reviews/README.md) links to the original text.
+
+Tectonic 0.17.0 reproduced that earlier PDF byte for byte. Its SHA-256 was `26d3057752c09f15fbf1754289a729391eb8ae732c4a741999397eae97968f26`. See the [Lean checks for that commit](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/runs/49119843254) and [main branch history](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/commits/main/).
 
 At cleanup, only `main` existed locally and on GitHub. There were no open issues or pull requests. No proof changes or branch deletions were needed. The original problem and the stated extensions have complete Lean proofs. Human review is deferred. [Scope limits](#remaining-limits) apply.
 
@@ -26,11 +32,17 @@ The following statements fix the exact scope. In every negative pointwise statem
 | Infinite trees | [Boehm](formal/Boehm.lean) proves β invariance and the equivalence with finite prefixes. [Statman](formal/Statman.lean) computes both the applied and closed trees. [Bindings](formal/Bindings.lean) resolves ancestors. [Weak](formal/Weak.lean) connects the exact upstream term in `statman_boehm`. |
 | Extension developed here | [Words](formal/Words.lean), `TLCA4.Heads.classification` handles strings of variable heads with six readings. [Compare](formal/Compare.lean), `TLCA4.compare_words` handles two strings at β and βη. No priority claim. |
 
-For the chain results, we ask whether a candidate exists. The choice can depend on the chain. Other free variables are allowed. For each *fixed* x-free Y all the depths xⁿ (Y x) are pairwise distinct. The two-chain theorem uses a distinguished x and natural numbers for other names. It makes no assertion about arbitrary λ contexts or directed paths between two strings.
+For the chain results, we ask whether a candidate exists. The choice can depend on the chain. Other free variables are allowed. For each *fixed* x-free Y all the depths xⁿ (Y x) are pairwise distinct. The Lean two-chain theorem uses a distinguished x and natural numbers for other names. It makes no assertion about arbitrary λ contexts or directed paths between two strings.
 
 ## Rebuild the paper
 
-The [LaTeX source](paper/tlca-4.tex) contains the entire paper, including its formatting, equations and references. The [build script](scripts/render.py) copies that file into a fresh directory and fixes the PDF timestamp. Use Python 3.9+ and Tectonic 0.17.0 with its default TeX bundle v33.
+The [standalone source ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-source.zip) contains only `tlca-4.tex` and `references.bib`. Extract them together. With Tectonic 0.17.0 and the default TeX bundle v33, run the following command in that directory. Tectonic runs BibTeX automatically.
+
+```sh
+SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted tlca-4.tex
+```
+
+In a Git checkout, the [build script](scripts/render.py) copies those same inputs to a fresh directory. It fixes the timestamp and checks the TeX and BibTeX logs. Use Python 3.9+ with the same Tectonic version.
 
 - To check the existing [PDF](output/pdf/tlca-4.pdf) byte for byte without overwriting it, run `python3 scripts/render.py --check`.
 - To regenerate it, run `python3 scripts/render.py`. Tectonic downloads missing packages and fonts on first use. Add `--only-cached` once they are cached to work offline.
@@ -78,10 +90,10 @@ For Statman’s closed term, Lean verifies that the root has one binder and each
 
 ## Update the package
 
-After changing proof inputs, run `python3 scripts/verify.py all --record` and inspect both results. For a paper change, rebuild from LaTeX and inspect the PDF. Once Git tracks the intended files, use `python3 scripts/package.py --write` to update the manifest and ZIP, then `python3 scripts/package.py` to verify them.
+After changing proof inputs, run `python3 scripts/verify.py all --record` and inspect both results. For a paper change, rebuild from LaTeX and inspect the PDF. Once Git tracks the intended files, use `python3 scripts/package.py --write` to update the source ZIP, manifest and full ZIP, then `python3 scripts/package.py` to verify them.
 
 ## Remaining limits
 
-All the listed negative results, the chain results and the infinite Böhm-tree equality have Lean proofs. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
+Lean proves all the listed negative results, the one-chain criterion, the two-chain criterion with numbered parameters and the infinite Böhm-tree equality. The argument for two chains over arbitrary variable types is on paper. The calculation uses ordinary β head normal forms. It makes no claim that ordinary Böhm trees are invariant under η. The general theory of λ models identifying equal trees is outside this development.
 
-The seven-page note sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty.
+Section 5 of the article sketches Chen’s closed proof and uses the pinned, checked theorem as a lemma. Historical source access and search limits are recorded in [Sources](sources/README.md). Neither the literature search nor internal AI review establishes novelty.

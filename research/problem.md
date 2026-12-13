@@ -38,10 +38,12 @@ modes and compares the results with the saved receipts.
 
 For this and every later update of the project paper, keep the editable
 [LaTeX source](../paper/tlca-4.tex) and [matching PDF](../output/pdf/tlca-4.pdf)
-together on the public default branch. Include all required local inputs,
-the build command and both direct links in the README. Build from clean
-source with bounded resources, inspect the PDF and verify the files and
-links on GitHub before reporting completion. Preserve the original research
-objectives, attribution and distinction between formal proofs and commentary.
+together on the public default branch. Follow the [permanent publication
+rules](../AGENTS.md). Include a standalone source ZIP with all required
+inputs and link the PDF, source, archive and build command from the README.
+Build from clean source with bounded resources, inspect the PDF and verify
+the files and links on GitHub before reporting completion. Preserve the
+research objectives, attribution and distinction between formal proofs and
+commentary.
 
 Human review is deferred. No priority claim or external submission.

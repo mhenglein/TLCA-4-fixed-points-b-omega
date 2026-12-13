@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "paper/tlca-4.tex"
+BIB = ROOT / "paper/references.bib"
 PDF = ROOT / "output/pdf/tlca-4.pdf"
 WORK = ROOT / "work"
 
@@ -22,7 +23,8 @@ def main():
     WORK.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=WORK, prefix="paper-") as folder:
         tmp = Path(folder)
-        shutil.copyfile(SOURCE, tmp / SOURCE.name)
+        for source in (SOURCE, BIB):
+            shutil.copyfile(source, tmp / source.name)
         # Fix the PDF timestamp and keep the input filename independent of the checkout.
         env = dict(os.environ, SOURCE_DATE_EPOCH="1797120000", RAYON_NUM_THREADS="1", TMPDIR=folder)
         env.setdefault("TECTONIC_CACHE_DIR", str(WORK / "tectonic-cache"))
@@ -31,9 +33,12 @@ def main():
             cmd.append("--only-cached")
         subprocess.run(cmd + [SOURCE.name], cwd=tmp, env=env, timeout=180, check=True)
 
-        log = (tmp / SOURCE.with_suffix(".log").name).read_text(errors="replace")
-        problems = [s for s in log.splitlines() if s.startswith(
-            ("Overfull ", "Missing character:", "LaTeX Warning:", "LaTeX Font Warning:"))]
+        problems = []
+        for ext in (".log", ".blg"):
+            log = (tmp / SOURCE.with_suffix(ext).name).read_text(errors="replace")
+            for line in log.splitlines():
+                if line.startswith(("Overfull ", "Missing character:", "Warning--")) or " Warning:" in line:
+                    problems.append(line)
         if problems:
             raise SystemExit("\n".join(problems))
 

@@ -1,1 +1,1 @@
-[Read the paper (PDF)](../output/pdf/tlca-4.pdf) · [View the LaTeX source](tlca-4.tex)
+[Read the paper (PDF)](../output/pdf/tlca-4.pdf) · [View the LaTeX source](tlca-4.tex) · [Download the source with the bibliography](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-source.zip)

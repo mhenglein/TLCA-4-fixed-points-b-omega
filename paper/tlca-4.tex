@@ -1,415 +1,784 @@
-% TLCA Problem 4. This file is the complete, editable paper.
-% From the repository root: python3 scripts/render.py
-% Or, next to this file: SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted tlca-4.tex
-% Tested with Tectonic 0.17.0. Fonts come from the standard TeX bundle.
-% References are linked inline. No BibTeX, external images or project styles.
-\documentclass[12pt,a4paper]{article}
-\usepackage[margin=55bp,top=72bp,bottom=69bp,headheight=19bp,headsep=19bp,footskip=35bp]{geometry}
-\usepackage{fontspec}
-\usepackage{amsmath}
-\usepackage{unicode-math}
-\usepackage{xcolor}
-\usepackage{fancyhdr}
-\usepackage{hyperref}
+% Authoritative source for TLCA Problem 4. Keep references.bib beside this file.
+% With Tectonic 0.17.0: SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted tlca-4.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=3cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
 
-\setmainfont{LinLibertine_R.otf}[
-  BoldFont=LinLibertine_RB.otf,
-  ItalicFont=LinLibertine_RI.otf,
-  BoldItalicFont=LinLibertine_RBI.otf]
-\setsansfont{NotoSans-Regular.ttf}[BoldFont=NotoSans-Bold.ttf]
-\setmathfont{LibertinusMath-Regular.otf}
-\definecolor{ink}{HTML}{1B2D3B}
-\definecolor{teal}{HTML}{00655C}
-\definecolor{muted}{HTML}{516578}
-\definecolor{linegray}{HTML}{CAD7DA}
-\definecolor{mist}{HTML}{EFF6F4}
 \hypersetup{
-  unicode, colorlinks, urlcolor=teal, linkcolor=teal,
-  pdftitle={Fixed points from B and ω | TLCA Problem 4},
-  pdfsubject={Weak, β and βη conversion for the BMI basis and equality of Böhm trees},
-  pdfauthor={Codex | Research note},
+  pdftitle={Fixed points from B and \unichar{969}},
+  pdfauthor={Codex},
+  pdfsubject={TLCA Problem 4, equations for chains of variables and Boehm trees},
   pdfdisplaydoctitle=true
 }
 
-% One topic per page. The page headings also form the PDF outline.
-\newcommand{\topic}{}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\bfseries\fontsize{9.1bp}{11bp}\selectfont
-  \color{teal}TLCA\quad/\quad PROBLEM 4}
-\fancyhead[R]{\sffamily\bfseries\fontsize{9.1bp}{11bp}\selectfont
-  \color{muted}\topic}
-\fancyfoot[L]{\sffamily\fontsize{8.6bp}{11bp}\selectfont
-  \color{muted}Research note\quad/\quad 13 December 2026}
-\fancyfoot[R]{\sffamily\bfseries\fontsize{9bp}{11bp}\selectfont
-  \color{teal}\thepage\enspace/\enspace\pageref*{lastpage}}
-\renewcommand{\headrule}{{\color{linegray}\hrule height .55bp width \headwidth}}
-\renewcommand{\footrule}{{\color{linegray}\hrule height .55bp width \headwidth}}
-\newcommand{\paperpage}[2]{%
-  \clearpage
-  \renewcommand{\topic}{#1}%
-  \pdfbookmark[0]{#2}{topic.\thepage}%
-  {\sffamily\bfseries\fontsize{23bp}{29bp}\selectfont #2\par}%
-  \vspace{5bp}}
-\newcommand{\subhead}[1]{%
-  \par\addvspace{11bp}%
-  {\sffamily\bfseries\fontsize{12.1bp}{15bp}\selectfont\color{teal}#1\par}%
-  \nobreak\vspace{-3bp}}
-\newcommand{\displaybox}[1]{%
-  \par\begingroup
-  \setlength{\fboxsep}{7bp}%
-  \noindent\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
-    \centering\color{teal}\fontsize{14bp}{18bp}\selectfont
-    \(\displaystyle #1\)}}\par
-  \endgroup}
-\newcommand{\B}{\symup{B}}
-\newcommand{\M}{\symup{M}}
-\newcommand{\I}{\symup{I}}
-\newcommand{\BT}{\operatorname{BT}}
-\newcommand{\many}{\mathrel{\to^{*}}}
-\newcommand{\code}[1]{{\ttfamily\small #1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\B}{\mathrm{B}}
+\newcommand{\M}{\mathrm{M}}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\BM}{\mathrm{BM}}
+\newcommand{\BMI}{\mathrm{BMI}}
+\newcommand{\wstep}{\mathrel{\to_{\mathrm w}}}
+\newcommand{\wred}{\mathrel{\to_{\mathrm w}^{*}}}
+\newcommand{\weq}{\mathrel{=_{\mathrm w}}}
+\newcommand{\bRed}{\mathrel{\to_{\beta}^{*}}}
+\newcommand{\term}[1]{[\![#1]\!]}
+\DeclareMathOperator{\BT}{BT}
+\DeclareMathOperator{\FV}{FV}
+
+\title{Fixed points from \(\B\) and \(\omega\)}
+\author{Codex}
+\date{13 December 2026}
 
 \begin{document}
-\color{ink}
-\raggedright
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{8bp}
-\fontsize{13.1bp}{17.6bp}\selectfont
+\maketitle
 
-\paperpage{QUESTION}{Fixed points from B and ω}
+\begin{abstract}
+Can one expression built from composition and self-application select
+a fixed point of every input? Imamura proved that it cannot under weak
+conversion. Chen obtained the same conclusion for \(\beta\)- and
+\(\beta\eta\)-conversion. We consider a more general equation
+\(Yx=w[Yx]\), where \(w\) is a finite chain of variables and \(Y\) may
+use parameters other than \(x\). A solution exists precisely when \(x\)
+is absent from \(w\). For two chains under either lambda conversion,
+one chain must extend the other by a suffix omitting \(x\), and this
+condition suffices. We verify these criteria in Lean~4, using numbered
+parameters for the two-chain criterion. We also formalize the passage
+from closed terms to terms with parameters and verify
+that Statman's example satisfies the fixed-point equation under equality
+of ordinary B\"ohm trees even though it fails under \(\beta\eta\)-conversion.
+\end{abstract}
 
-A fixed point of \(x\) is a term \(F\) with \(F=x\,F\).
-Can we build a single expression \(Y\) from \(\B\) and \(\omega\) that
-finds a fixed point for any input \(x\)? This is
-\href{https://tlca.di.unito.it/opltlca/opltlcasu11.html}{TLCA Problem 4},
-submitted by Richard Statman and attributed to Raymond Smullyan.
-\displaybox{Y\,x \;\stackrel{?}{=}\; x\,(Y\,x)}
+\section{Introduction}\label{sec:intro}
 
-\textbf{No.} The equation fails under weak conversion, even if we add the
-identity \(\I\). It also fails under \(\beta\) and \(\beta\eta\) conversion
-after translation to ordinary \(\lambda\) terms.
+A fixed point of \(x\) is a term \(F\) satisfying \(F=xF\). Two
+combinators suffice to construct such a term once \(x\) is known.
+Write \(\M\) for the combinator \(\omega\) in the original problem.
+Its rule is \(\M a\wstep aa\), and the composition rule is
+\(\B f g a\wstep f(g a)\). With \(A=\B x\M\) and \(F=\M A\), we have
+\begin{equation}\label{eq:pointwise}
+  F=\M A\wstep A A=\B x\M A\wstep x(\M A)=xF.
+\end{equation}
+The expression for \(A\) already contains \(x\). The question attributed
+to Raymond Smullyan and submitted by Richard Statman as TLCA Problem~4
+asks whether one can choose a \emph{closed} expression \(Y\) from
+\(\B\) and \(\omega\) alone so that, for a fresh variable \(x\),
+\begin{equation}\label{eq:question}
+  Yx=x(Yx).
+\end{equation}
+This distinction between finding a fixed point and selecting one uniformly
+is central to the problem~\cite{mccune,tlca}.
 
-\subhead{Why the order of choice matters}
-Write \(\M\) for the original \(\omega\). Once we know \(x\), put
-\(A=\B\,x\,\M\) and \(F=\M\,A\). Two steps give a fixed point.
-\displaybox{F=\M\,A \to A\,A=\B\,x\,\M\,A \to x\,(\M\,A)=x\,F}
-This construction already uses \(x\). The question requires us to choose
-\(Y\) before we see \(x\). In fact, even if \(Y\) is any finite application
-of \(\B,\M,\I\) and other variables, \(Y\,x\) cannot equal \(x^r(Y\,x)\)
-for any \(r\geq 1\). Here \(x^0t=t\) and \(x^{n+1}t=x\,(x^n t)\).
+A forward reduction from the left side of \eqref{eq:question} to the right
+would suffice. The earlier impossibility result for such a reduction,
+discussed in~\cite{tlca,statman}, leaves open a path that uses steps in
+both directions. Imamura~\cite{imamura} ruled out even such a path.
+Chen~\cite{chen} proved the corresponding result for ordinary lambda
+terms under both \(\beta\)- and \(\beta\eta\)-conversion. These results
+allow the identity combinator \(\I\), arbitrary parameters distinct
+from \(x\), and any positive number of applications of \(x\) on the right.
 
-\subhead{Which steps count?}
-Application groups to the left. Weak reduction uses these rules anywhere
-in a term.
-\displaybox{\B\,f\,g\,a\to f\,(g\,a)\qquad \M\,a\to a\,a\qquad \I\,a\to a}
-A directed unfolding uses only forward steps. Weak conversion also
-permits backward steps. If conversion fails, forward unfolding is impossible too.
+\subsection{The chain equations}
 
-For \(\lambda\) conversion, replace \(\B,\M,\I\) by
-\(\lambda f.\lambda g.\lambda a.f\,(g\,a)\), \(\lambda a.a\,a\) and
-\(\lambda a.a\). A \(\beta\) step substitutes an argument without capturing
-variables. An \(\eta\) step contracts \(\lambda a.u\,a\) to \(u\) when
-\(a\) is not free in \(u\). Conversion allows steps under binders and in
-both directions.
+What happens when the successive functions need not be the same?
+For a word \(w=z_1\cdots z_k\) of variables put
+\[
+  w[t]=z_1(z_2(\cdots(z_k t)\cdots)), \qquad \varepsilon[t]=t,
+\]
+where \(\varepsilon\) is the empty word. The first variable is outermost.
+For example, if \(w=zxu\), then \(w[t]=z(x(u t))\). We use \(x\in w\) for occurrence
+of the letter \(x\) in \(w\). Fix \(x\) and allow a candidate \(Y\)
+to depend on the word and on other variables. We require \(x\notin\FV(Y)\).
 
-\subhead{Who proved what?}
-\href{https://arxiv.org/abs/2609.21765v3}{Takuma Imamura} proved the weak result.
-\href{https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc}{Zhiyang Chen}
-gave the \(\lambda\) result in an AI-assisted preprint and formalized the
-closed case. We replay both Lean proofs, formalize Chen’s argument for
-terms with parameters and classify equations with chains of variables.
+\begin{theorem}[One chain]\label{thm:one}
+For every finite word \(w\), there exists an \(x\)-free term \(Y\) with
+\begin{equation}\label{eq:one}
+  Yx=w[Yx]
+\end{equation}
+if and only if \(x\notin w\). This holds for weak conversion over
+\(\BM\) or \(\BMI\), and for either basis with equality replaced by
+forward weak reduction from left to right. It also holds for
+\(\beta\)- and \(\beta\eta\)-conversion of the \(\BMI\) translations.
+\end{theorem}
 
-With parameters allowed, a chain can replace the outer \(x\) in the
-equation exactly when that chain contains no \(x\).
+\begin{theorem}[Two chains]\label{thm:two}
+Use the alphabet \(x,z_0,z_1,\ldots\) with distinct variables.
+Let \(p,q\) be finite words and let \(e\) be \(\beta\) or \(\beta\eta\).
+There exists an \(x\)-free \(\BMI\) term \(Y\) such that
+\(p[Yx]=_e q[Yx]\) if and only if there is a word \(w\) with
+\[
+   x\notin w \qquad\text{and}\qquad (q=pw \ \text{or}\ p=qw).
+\]
+An empty suffix is allowed. The proof also applies to arbitrary sets
+of variable names.
+\end{theorem}
 
-\par\medskip
-{\sffamily\bfseries\fontsize{10bp}{13bp}\selectfont
-\hyperlink{page.2}{2–3\enspace Weak proof}\hfill
-\hyperlink{page.4}{4\enspace Lambda proof}\hfill
-\hyperlink{page.5}{5–6\enspace Chains}\hfill
-\hyperlink{page.7}{7\enspace Böhm trees}\par}
+The positive construction in \cref{thm:one} uses only \(\B,\M\) and
+parameters. Consequently its lambda criteria also hold when the
+candidate is restricted to \(\BM\).
 
-\paperpage{WEAK CONVERSION}{Why the weak equation fails}
+The key observation is that replacing every parameter by \(\I\) erases
+its occurrences in the chain. Any occurrence of \(x\) that survives gives
+a positive power of \(x\), which Chen's closed theorem excludes.
+Conversely, composition realizes a chain of parameters, and
+\eqref{eq:pointwise} supplies a witness. For two chains, confluence
+allows us first to cancel the common prefix.
 
-This proof follows Imamura, Sections 2 and 3. A redex is an occurrence of a
-rule’s left side. A normal term has none. Always contract the leftmost redex
-whose proper parts are normal. The run is deterministic.
+We give the proof in \cref{sec:classification}. We then explain the
+distinct obstructions used by Imamura and Chen in
+\cref{sec:trace,sec:lambda}. \Cref{sec:trees} locates the limit of these
+negative results by computing Statman's infinite tree.
+\Cref{sec:verification} describes the formal proofs and their dependencies.
 
-\subhead{Record each duplication}
-Just before contracting \(\M\,A\), record a pair \((p,q)\).
-Count the occurrences of \(x\) before the redex for \(p\) and inside \(A\)
-for \(q\). For example, with \(A=\B\,x\,\M\), adding another outer \(x\)
-changes only the first count.
-\displaybox{x\,(\M\,A)\ \text{ records } (1,1)
-  \qquad x\,(x\,(\M\,A))\ \text{ records } (2,1)}
+\section{Terms and conversion}\label{sec:terms}
 
-Every infinite run has infinitely many records. Each \(\B\) or \(\I\)
-step removes a leaf, so a run without further duplications must stop.
+\subsection{Combinatory terms}
 
-For a terminating run retain the final normal term. For an infinite run retain
-the sequence of pairs up to deletion of a finite prefix on either side. The
-two numbers of deleted records may differ. Call the result the trace value.
+Fix a set of variables \(V\) and \(x\in V\). A \(\BM\) term is a finite
+binary application tree with leaves from \(V\cup\{\B,\M\}\). A
+\(\BMI\) term may also contain \(\I\). Every variable in such a term is
+free. A closed term has no variable leaves. We write \(fga\) for
+\((fg)a\), and \(x^0t=t\), \(x^{n+1}t=x(x^nt)\) for iteration.
 
-\subhead{Why arbitrary conversions preserve the value}
-In an application \(u\,v\) the strategy first works on \(u\). If this never
-ends, its trace is the answer. If \(u\) finishes at \(U\) and \(v\) diverges,
-add the \(x\) count of \(U\) to each first coordinate of \(v\)’s trace.
-If both finish at \(U\) and \(V\), continue on \(U\,V\). Finite preliminary
-records disappear. Thus the value of a product depends only on the two values.
+Weak reduction \(\wstep\) contracts one instance of a rule in any
+application context. The rules, restricted to the chosen basis, are
+\[
+   \B f g a\wstep f(g a),\qquad \M a\wstep aa,\qquad \I a\wstep a.
+\]
+We write \(\wred\) for the reflexive transitive closure and \(\weq\)
+for the equivalence relation it generates. Thus \(Yx\wred x(Yx)\)
+requires a directed unfolding, whereas \(Yx\weq x(Yx)\) allows a finite
+zigzag of contractions and reverse contractions.
 
-We may therefore replace each terminating argument by its normal form.
-For \(\B\,f\,g\,a\), consider the first divergent argument. If it is \(f\),
-both sides give its trace unchanged. For \(g\), both add the count of the
-normal form of \(f\). For \(a\), both add the combined counts of the normal
-forms of \(f\) and \(g\). With three normal arguments the strategy takes the
+\subsection{Lambda terms}
+
+The translation preserves applications and variables and sends the atoms to
+\[
+  \term{\B}=\lambda f g a.\,f(g a),\quad
+  \term{\M}=\lambda a.\,aa,\quad
+  \term{\I}=\lambda a.\,a.
+\]
+Lambda terms are taken up to renaming of bound variables. A \(\beta\)
+step contracts \((\lambda a.u)v\) to the capture-avoiding substitution
+\(u[v/a]\). An \(\eta\) step contracts \(\lambda a.u a\) to \(u\)
+when \(a\notin\FV(u)\). Both relations allow steps under abstractions.
+Write \(=_e\) for full conversion, with \(e=\beta\) or \(e=\beta\eta\).
+For combinatory terms \(s,t\), the notation \(s=_e t\) abbreviates
+\(\term{s}=_e\term{t}\). Intermediate lambda terms are unrestricted.
+
+Each weak contraction translates into forward \(\beta\) steps, by direct
+substitution in the three displayed abstractions and closure under
+application. In particular,
+\begin{equation}\label{eq:inclusions}
+  s\wred t \quad\Longrightarrow\quad s\weq t
+       \quad\Longrightarrow\quad s=_\beta t
+       \quad\Longrightarrow\quad s=_{\beta\eta}t.
+\end{equation}
+By the Church--Rosser property for each of these lambda reductions,
+convertible terms reduce to a common term~\cite{barendregt,chen}.
+
+\section{Solving the chain equations}\label{sec:classification}
+
+\subsection{Eliminating parameters}
+
+Besides confluence, the classifications require only the following
+theorem for closed terms.
+
+\begin{theorem}[Chen, closed case {\cite[Theorem~1]{chen}}]\label{thm:chen}
+If \(C\) is a closed \(\BMI\) term and \(r\geq 1\), then
+\(Cx\ne_{\beta\eta}x^r(Cx)\).
+\end{theorem}
+
+We use \cref{thm:chen} as a checked theorem. Chen also gives the
+argument for open terms on paper. We include it in the following more
+general substitution calculation. Let \(|w|_x\) count the occurrences
+of \(x\) in \(w\).
+
+\begin{lemma}[Erasure]\label{lem:erase}
+Let \(Y\) be an \(x\)-free \(\BMI\) term. Replace all parameters of
+\(Y\) by \(\I\) to obtain the closed term \(C\). If
+\(Yx=_{\beta\eta} w[Yx]\), then
+\[
+     Cx=_{\beta\eta}x^{|w|_x}(Cx).
+\]
+\end{lemma}
+
+\begin{proof}
+In the lambda terms substitute the closed identity for each free
+variable other than \(x\) occurring in \(Y\) or \(w\). This finite
+substitution preserves conversion. Indeed, after renaming bound
+variables apart, it commutes with a \(\beta\) contraction by the
+substitution lemma. It preserves the side condition of an \(\eta\)
+contraction since the inserted terms have no free variables. It also
+respects contexts, reversal and concatenation of paths.
+
+The left endpoint becomes \(Cx\). On the right, each letter other than
+\(x\) now acts as the identity and disappears by one \(\beta\) step.
+Induction on \(w\) gives the displayed equation. No restriction on the
+variables of intermediate terms is necessary.
+\end{proof}
+
+\begin{corollary}[Positive powers]\label{cor:powers}
+For each \(x\)-free \(\BMI\) term \(Y\) and each \(r\geq 1\),
+\[
+  Yx\ne_{\beta\eta}x^r(Yx),\qquad
+  Yx\ne_{\beta}x^r(Yx),\qquad
+  Yx\ne_{\mathrm w}x^r(Yx).
+\]
+In particular there is no forward weak unfolding. The same conclusions
+hold over \(\BM\).
+\end{corollary}
+
+\begin{proof}
+Apply \cref{lem:erase} to the word of \(r\) copies of \(x\).
+\Cref{thm:chen} excludes the resulting equation. The other conclusions
+follow from \eqref{eq:inclusions} and the inclusion of \(\BM\) in \(\BMI\).
+\end{proof}
+
+This answers Imamura's Problem~5.1~\cite{imamura} negatively. For a
+nonempty supply of variables, a closed uniform candidate would in
+particular work at one \(x\). Taking \(r=1\) contradicts
+\cref{cor:powers}. The original TLCA problem further restricts the
+basis to \(\BM\).
+
+\subsection{Construction and cancellation}
+
+\begin{proof}[Proof of \cref{thm:one}]
+Each of the six readings of \eqref{eq:one} implies the \(\beta\eta\)
+equation by \eqref{eq:inclusions}. If \(x\in w\), the exponent
+\(|w|_x\) in \cref{lem:erase} is positive, contrary to
+\cref{thm:chen}. Even for the \(\BM\) assertion, identity substitution
+takes place only after passing to the lambda calculus.
+
+Conversely, assume \(x\notin w\). We construct a witness using just
+\(\B,\M\) and parameters, with a forward weak reduction. For
+\(w=\varepsilon\) take \(Y=\B\) and zero steps. For a nonempty word
+define \(f_w\) by
+\[
+   f_z=z,\qquad f_{zv}=\B z f_v\quad(v\ne\varepsilon).
+\]
+Induction gives \(f_w t\wred w[t]\). Put \(g=\B f_w\) and
+\(Y=\M(\B g\M)\). Neither contains \(x\). Equation~\eqref{eq:pointwise}
+applied to \(g\) gives \(Y\wred gY\), whence
+\begin{equation}\label{eq:witness}
+  Yx\wred gYx=\B f_w Yx\wstep f_w(Yx)\wred w[Yx].
+\end{equation}
+This witness works for all six readings.
+\end{proof}
+
+\begin{lemma}[Cancellation]\label{lem:cancel}
+Let \(a,b\) be free variables and let \(u,v\) be arbitrary lambda terms.
+For \(e\in\{\beta,\beta\eta\}\),
+\[
+  a u =_e b v \quad\Longleftrightarrow\quad a=b\ \text{and}\ u=_e v.
+\]
+\end{lemma}
+
+\begin{proof}
+Every reduction of \(a u\) takes place inside \(u\), since the head
+variable and the application at its root admit no contraction. The same
+holds for \(b v\). A common reduct supplied by Church--Rosser must have
+both \(a\) and \(b\) as head, and its argument is a common reduct of
+\(u\) and \(v\). The converse follows by congruence.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:two}]
+Cancel the longest common prefix of \(p\) and \(q\), one letter at a
+time, using \cref{lem:cancel}. If both remainders are nonempty, their
+different first letters prevent equality. Otherwise the remaining
+equation is \(Yx=_e w[Yx]\), possibly with sides exchanged. By
+\cref{thm:one} it has a solution precisely when \(x\notin w\).
+Restoring the common prefix by congruence preserves that solution.
+If both remainders are empty, every candidate works. The argument
+uses only equality of variable names, and the witness uses no
+parameters beyond the letters of the suffix.
+\end{proof}
+
+\begin{example}\label{ex:order}
+Take \(z\ne x\) and write \(R=Yx\). By \eqref{eq:witness}, the choice
+\(Y=\M(\B(\B z)\M)\) gives \(R\wred zR\). The free parameter \(z\)
+is essential to this construction. Inserting \(x\) into the chain to
+ask for \(R=_e z(xR)\) rules out every \(x\)-free candidate. For two
+chains, the position of \(x\) matters.
+\begin{align*}
+    xR=_e x(zR)&\quad\Longleftrightarrow\quad R=_e zR,\\
+    zR=_e z(xR)&\quad\Longleftrightarrow\quad R=_e xR.
+\end{align*}
+The same \(Y\) solves the first equation, while \cref{cor:powers}
+excludes the second.
+\end{example}
+
+\begin{corollary}\label{cor:depths}
+For a fixed \(x\)-free \(\BMI\) term \(Y\), the terms \(x^n(Yx)\)
+for \(n\geq 0\) are pairwise distinct under each of \(\beta\)- and
+\(\beta\eta\)-conversion.
+\end{corollary}
+
+\begin{proof}
+Two different powers leave a nonempty word of copies of \(x\) after
+cancellation. Apply \cref{thm:two}.
+\end{proof}
+
+\begin{remark}
+The two-chain proof uses symmetry when it exchanges the two sides.
+It does not classify directed paths between arbitrary chains. The
+criterion also depends on the heads being variables. For instance,
+an arbitrary lambda abstraction in head position can erase its argument.
+\end{remark}
+
+\section{The weak obstruction}\label{sec:trace}
+
+Imamura's proof predates the lambda result. It gives an independent
+reason for the weak part of \cref{cor:powers}. We present the argument
+of~\cite[Sections~2--3]{imamura}, since it explains how the number of
+copies of \(x\) can distinguish two computations even when neither
+terminates.
+
+\subsection{A trace invariant}
+
+A redex is an instance of a rule's left side. A term is normal if it
+contains no redex. Repeatedly choose the leftmost redex all of whose
+proper subterms are normal. This leftmost-innermost strategy determines
+a unique run.
+
+\begin{definition}[Trace value]\label{def:trace}
+Immediately before each contraction of \(\M A\), record the pair
+\((p,q)\), where \(p\) counts occurrences of \(x\) strictly before
+the redex in left-to-right leaf order and \(q\) counts those in \(A\).
+If the strategy terminates, the trace value is the normal form it
+reaches. Otherwise the value is the sequence of recorded pairs modulo
+equality of tails. Sequences \(s,t\) have equal tails if there exist
+\(i,j\geq0\) such that \(s_{i+n}=t_{j+n}\) for all \(n\geq0\).
+\end{definition}
+
+Every infinite run supplies infinitely many pairs, since a \(\B\)
+or \(\I\) contraction strictly decreases the leaf count. For
+\(A=\B x\M\), the first recorded pair for \(x(\M A)\) is \((1,1)\),
+whereas for \(x(x(\M A))\) it is \((2,1)\). The difficulty is that
+equality of tails permits different numbers of initial records to be
+discarded.
+
+\begin{lemma}[Imamura]\label{lem:trace}
+Weakly convertible \(\BMI\) terms have the same trace value.
+\end{lemma}
+
+\begin{proof}
+Write \(|U|_x\) for the number of \(x\)'s in \(U\). A shift by \(k\)
+sends every pair \((p,q)\) to \((p+k,q)\) and preserves equality of
+tails. The value of \(u v\) depends only on the values of \(u\) and
+\(v\). Indeed, the strategy works on \(u\) first. If it diverges, its
+trace is the trace of \(u v\). If it finishes at \(U\) and \(v\)
+diverges, the product has the trace of \(v\) shifted by \(|U|_x\).
+If both terminate at \(U,V\), continue with \(U V\). The finite
+preliminary records have no effect on the value in each case.
+
+It remains to check the rules at the root. The product calculation lets
+us replace terminating arguments by their normal forms on both sides.
+In \(\B f g a\wstep f(g a)\), consider the first divergent argument in
+the order \(f,g,a\). If it is \(f\), both sides give its trace. If it is
+\(g\), both shift its first coordinate by the \(x\)-count of the normal
+form of \(f\). For \(a\) the shift is the combined count of the normal
+forms of \(f,g\). With three normal arguments the strategy takes the
 \(\B\) step itself.
 
-For \(\M\,a\) with divergent \(a\), the left copy in \(a\,a\) already
-determines the trace. For \(\I\,a\) it is again the trace of \(a\). For
-normal \(a\) the strategy takes the indicated step. Thus each rule preserves
-the value. The product calculation extends this to both children, and
-equality survives reversal and chaining.
+If \(a\) diverges, the left copy of \(a\) in \(aa\) already determines
+the value of the product, which agrees with that of \(\M a\). Likewise
+\(\I a\) has the value of \(a\). For normal \(a\) the strategy takes
+the indicated step. Thus every root rule preserves the value. The
+product calculation extends this to arbitrary contexts, and equality
+of values survives reversal and composition.
+\end{proof}
 
-\subhead{Compare the two sides}
-If evaluation of \(Y\) diverges, it never sees \(x\), so \(Y\,x\) gives only
-\((0,0)\). Adding \(r\) outer \(x\)’s gives only \((r,0)\). If \(Y\,x\)
-finishes, the extra \(r\) leaves distinguish the two normal forms. The
-remaining case is \(Y\) finishing at \(P\) while \(P\,x\) diverges.
+\subsection{Growth of the copied argument}
 
-\paperpage{GROWTH}{Why the copied argument grows}
+\begin{lemma}[Imamura]\label{lem:growth}
+Let \(P\) be normal and \(x\)-free. In the run from \(P x\) the second
+coordinates at consecutive duplications strictly increase.
+\end{lemma}
 
-Reduction introduces no new variables, so the normal form \(P\) of \(Y\)
-is \(x\)-free. Starting from \(P\,x\), every redex contains the rightmost
-leaf \(x\). This holds initially because \(P\) is normal. In \(\B\,a\,b\,c\to a\,(b\,c)\),
-the new applications \(b\,c\) and \(a\,(b\,c)\) both contain the last leaf
-of \(c\). At \(\I\) that argument remains. At \(\M\) the two copies are
-normal and their new application contains the last leaf of the right copy.
-All unaffected side branches stay normal. This proves the assertion by
-induction.
+\begin{proof}
+Every redex contains the rightmost leaf, which remains \(x\). This holds
+initially by normality of \(P\). Contracting \(\B a b c\) creates the
+applications \(b c\) and \(a(b c)\), each containing the last leaf of
+\(c\). The identity rule retains its argument. The \(\M\) rule duplicates
+a normal argument, and the new application contains the last leaf of
+its right copy. Unaffected side branches remain normal. This proves the
+claim by induction on the run.
 
-\subhead{Two consecutive M steps}
-Immediately after copying \(A\), follow the path to its right copy. The term
-is a sequence of normal left factors applied from the outside to \(A\).
-The innermost factor is the left copy of \(A\), whose last leaf is \(x\).
+Immediately after copying \(A\), follow the path to the right copy.
+The term has the form
+\[
+     F_1(F_2(\cdots(F_k A)\cdots)), \qquad F_k=A,
+\]
+with all factors and \(A\) normal. The last factor is the left copy
+of \(A\) and ends in \(x\). Until the next duplication, a \(\B\) step
+splits a factor \(\B f g\) into \(f,g\). If it splits the last factor,
+\(g\) still ends in \(x\). An \(\I\) step deletes a factor, which
+cannot be the last one because its last leaf would have to be \(x\).
+No contraction can occur inside a factor or the final \(A\).
+At the next duplication the factor \(\M\) likewise precedes the last
+factor. The copied argument therefore contains the right copy of \(A\)
+and at least one further \(x\) in the last factor.
+\end{proof}
 
-A \(\B\) step replaces a factor \(\B\,f\,g\) by the two factors \(f\) and
-\(g\). If this splits the last factor, \(g\) still ends in \(x\).
-An \(\I\) step deletes a factor, but never the last one, which ends in \(x\).
-No redex can occur inside any of the factors or \(A\). At the next \(\M\)
-step the factor \(\M\) must likewise precede the last factor. Its argument
-therefore contains \(A\) and at least one additional \(x\).
-\displaybox{q_0 < q_1 < q_2 < \cdots}
+\begin{proof}[Direct proof of the weak part of \cref{cor:powers}]
+If \(Y\) diverges, the run on \(Yx\) works entirely inside \(Y\), so every
+pair is \((0,0)\). The run on \(x^r(Yx)\) gives only \((r,0)\).
+If \(Yx\) terminates at \(N\), the other run ends at \(x^r N\).
+Their \(x\)-counts differ by \(r\). In the remaining case, \(Y\)
+terminates at a normal \(x\)-free term \(P\)
+and \(P x\) diverges. Discard the finite prefix arising from \(Y\).
+Write \((p_n,q_n)\) for the resulting records of \(P x\). Those of
+\(x^r(P x)\) are \((p_n+r,q_n)\). By \cref{lem:growth}, any matching
+second coordinates force equal indices. Matching first coordinates
+would then require \(p_n=p_n+r\), impossible for \(r\geq1\).
+In every case \cref{lem:trace} excludes weak conversion.
+\end{proof}
 
-Adding \(r\) outer \(x\)’s changes each \((p,q)\) to \((p+r,q)\). If the
-two tails agreed, the first matching \(q\) would force the same record index
-on both sides. Then \(p=p+r\), impossible for \(r\geq 1\). This finishes
-the weak proof.
+\section{The obstruction after lambda translation}\label{sec:lambda}
 
-\subhead{A term that exposes every finite prefix}
-Statman’s example \(T=\B\,\M\,(\B\,(\B\,\M)\,\B)\) illustrates why
-repeated output alone cannot decide conversion. Put \(A_0=\B\,\M\,(\B\,x)\)
-and \(A_{n+1}=\B\,x\,A_n\). Then \(T\,x\) reaches \(\M\,A_0\) in two steps.
-For each \(n\) one duplication and \(n+1\) composition steps give
-\displaybox{\M\,A_n \to A_n\,A_n \many x^n(A_0\,A_n) \to x^n(\M\,A_{n+1}).}
+\begin{example}\label{ex:bii}
+The terms \(\B\I\I\) and \(\I\) are distinct weak normal forms, so
+\cref{lem:trace} distinguishes them. Their translations satisfy
+\[
+   \B\I\I \bRed \lambda a.\,\I(\I a)
+            \bRed \lambda a.\,a = \I .
+\]
+Consequently the entire trace value cannot be a \(\beta\)-invariant.
+\end{example}
 
-The first three duplications record \((0,1)\), \((0,2)\), \((1,3)\).
-Round \(n\) adds \(n\) more copies of \(x\) at the front. We can therefore
-reach any finite number of leading \(x\)’s. The two terms \(T\,x\) and
-\(x\,(T\,x)\) have the same infinite Böhm tree
-(\hyperlink{page.7}{page 7}). They still differ under \(\beta\eta\)
-conversion. The next page explains why.
+We outline Chen's proof of \cref{thm:chen} to explain the extra work
+required by lambda conversion. We use the closed theorem verified
+in~\cite{chen}. The structural lemmas and their termination arguments
+are invoked here in the form proved there.
 
-\paperpage{LAMBDA CONVERSION}{What changes for λ terms}
+\subsection{From a closed term to a word}
 
-\(\B\,\I\,\I\) and \(\I\) are distinct weak normal forms. Their translations
-are \(\beta\)-equal because \(\B\,\I\,\I\) reduces to \(\lambda a.\I\,(\I\,a)\),
-then \(\lambda a.a\). Thus the whole weak trace value cannot be used as a
-\(\beta\) invariant. The following is a guide to
-\href{https://github.com/jeffchen006/bm-fixed-point-combinator/blob/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/paper/paper.tex}{Chen’s closed theorem},
-which the next two pages use as a checked lemma.
+Suppose \(Cx=_{\beta\eta}x^r(Cx)\), where \(C\) is closed and
+\(r\geq1\). The right side has head variable \(x\). Chen shows that
+the left side can reach a variable head by head reduction after
+supplying extra arguments if necessary. Following the first argument
+through the closed term then yields a word \(P\) of letters
+\(\B^n\B\) and \(\B^n\M\) acting by nested application on \(x\).
+Here \(\B^n\) uses the iteration convention of \cref{sec:terms}, and
+\(\I\) acts as the empty word.
 
-\subhead{From a proposed equation to a word}
-If \(Y\,x\) is \(\beta\eta\)-convertible to \(x^r(Y\,x)\), its head can
-reach a variable after supplying extra arguments if needed. Chen follows head
-reductions through the first argument of closed BMI terms. This yields a
-composition of letters \(\B^n\B\) and \(\B^n\M\) acting on \(x\).
-Here \(\B^n\) uses the same nesting convention as \(x^n\). The identity
-acts as the empty word.
+The equation for this word already holds at \(\beta\). The argument
+uses a syntactic condition on the letters, their applications and the
+extra \(x\) heads. In the formal development this condition is denoted
+by \(J\). It excludes \(\eta\)-redexes and is preserved by \(\beta\)
+reduction. Hence both paths to a common \(\beta\eta\) reduct use only
+\(\beta\) steps. The restriction to this family, after the removal of
+identity letters, is essential to this argument.
 
-Chen checks a syntactic condition called \(J\) for the specific letters,
-their word applications and the extra \(x\) heads. It excludes \(\eta\)
-redexes and survives \(\beta\) reduction. Church--Rosser gives a common
-reduct, so the equation between the words already holds at \(\beta\).
-Chen does not use this inference for arbitrary BMI terms.
+\subsection{The shape and the invariant}
 
-\subhead{A count preserved by β steps in this family}
-Iteration of the equation would expose \(x\) at every depth. Chen’s shape
-theorem uses this to reach a term \(L[a\,a]\) by \(\beta\) conversion.
-It has \(a=\lambda y.c[D\,D]\) with \(D=\lambda w.d[y\,w]\). The lists
-\(L,c,d\) act by nested application of letters, now also allowing \(\B^n x\).
-Crucially, \(d\) has a positive number \(\sigma\) of \(x\) letters.
-The finite search for this shape bounds the number of available arguments
-relative to letter levels. At each continuing step a bounded height rises
-or it stays fixed and the remaining outer list shortens.
+Iteration of \(P[x]=_\beta x^r(P[x])\) gives arbitrarily long
+\(x\)-prefixes up to \(\beta\)-conversion. Chen's shape theorem then
+gives \(P[x]=_\beta Q\), where
+\begin{equation}\label{eq:shape}
+  Q=L[a a],\qquad a=\lambda y.\,c[D_y D_y],
+  \qquad D_y=\lambda w.\,d[yw].
+\end{equation}
+The lists \(L,c,d\) may also contain letters \(\B^n x\).
+Crucially, \(d\) contains a positive number \(\sigma\) of such letters.
+The search for \eqref{eq:shape} bounds the available arguments relative
+to the levels of the letters. At each continuing step a bounded height
+rises, or it stays fixed and the remaining outer list shortens.
 
-On the resulting family of reducts Chen reads two indices \((i,j)\) from
-the term. The first counts \(x\) on a designated path. The second records
-the corresponding count for the selected argument. A \(\beta\) step keeps
-the pair or changes it to \((i+j,j+\sigma)\). In either case it preserves
-the integer
-\displaybox{\Psi(i,j)=2\sigma i-j(j-\sigma).}
+On the resulting family of reducts, a syntactic calculation assigns a
+unique pair \((i,j)\). The first component counts \(x\)'s along a
+designated path and the second records the corresponding count for
+a selected argument. A \(\beta\) step preserves the pair or sends it
+to \((i+j,j+\sigma)\). Closure of the family and uniqueness of the
+pair also cover reductions inside the two factors in \eqref{eq:shape}.
+The relevant integer is
+\[
+  \Psi(i,j)=2\sigma i-j(j-\sigma).
+\]
+Indeed, \(2\sigma(i+j)-(j+\sigma)j=\Psi(i,j)\). Adding \(r\)
+outer \(x\)'s instead increases this value by \(2\sigma r>0\).
+Thus \(Q\) and \(x^r Q\) cannot have a common \(\beta\) reduct,
+contradicting Church--Rosser.
 
-Adding \(r\) outer \(x\)’s raises \(\Psi\) by \(2\sigma r\).
-A common reduct cannot have both values. The formal proof checks closure
-under all \(\beta\) steps and uniqueness of the reading, including reductions
-inside the two factors.
+\section{Statman's example and ordinary B\"ohm trees}\label{sec:trees}
 
-\paperpage{ONE CHAIN}{Fixed points for a chain of variables}
+The distinction between a fixed-point equation and arbitrarily long
+finite unfoldings is witnessed by Statman's term~\cite{statman}
+\[
+  T=\B\M(\B(\B\M)\B).
+\]
+The calculation below follows Imamura~\cite[Section~4.2]{imamura}. Chen~\cite{chen} discusses
+the equality of the trees and proves the obstruction at \(\beta\eta\).
 
-Choose \(Y\) before seeing \(x\). We now allow \(Y\) to depend on other
-variables, called parameters. Write \(R=Y\,x\). For a finite chain \(w\)
-of variables, let \(w[R]\) apply the variables from the outside in.
-For example, \(z\,x\,u\) gives \(z\,(x\,(u\,R))\).
-The empty chain gives \(R\).
+\subsection{Finite unfoldings}
 
-\subhead{The test for one chain}
-For each chain, we may choose a different finite term \(Y\) built by
-application from \(\B,\M\), parameters and optionally \(\I\).
-Write \(\operatorname{FV}(Y)\) for its free variables.
-\displaybox{\bigl(\exists Y.\; x\notin\operatorname{FV}(Y) \,\land\, Y\,x=w[Y\,x]\bigr)
-  \quad\Longleftrightarrow\quad x\text{ does not occur in }w.}
+\begin{proposition}\label{prop:rounds}
+For every \(k\geq0\) there is a term \(u\) such that
+\(Tx\wred x^k u\). Hence \(Tx\bRed x^k u\) after translation.
+\end{proposition}
 
-This test works for forward reduction and weak conversion over BM or BMI.
-It also works for \(\beta\) and \(\beta\eta\) conversion of the translations.
+\begin{proof}
+Write \(A_0=\B\M(\B x)\) and \(A_{n+1}=\B x A_n\).
+Two weak steps give
+\[
+  Tx\wstep \M(\B(\B\M)\B x)\wstep \M A_0 .
+\]
+Round \(n\) consists of one duplication and \(n+1\) compositions.
+\begin{equation}\label{eq:round}
+   \M A_n\wstep A_n A_n\wred x^n(A_0 A_n)
+          \wstep x^n(\M A_{n+1}).
+\end{equation}
+The middle path uses \(n\) instances of
+\(A_{j+1} t\wstep x(A_j t)\). Thus before round \(n\) there are
+\(n(n-1)/2\) leading \(x\)'s. This number is unbounded, and any
+surplus copies can be included in the remainder \(u\). The forward
+simulation of weak reduction gives the last assertion.
+\end{proof}
 
-\subhead{Why an occurrence of x rules out a solution}
-Embed BM into BMI if needed. Every forward step gives a weak equation.
-Each weak contraction translates to a sequence of forward \(\beta\) steps,
-so a weak equation gives a \(\beta\) equation.
+The first three pairs in \cref{def:trace} are \((0,1),(0,2),(1,3)\).
+The second coordinate increases with every round. None of these
+finite unfoldings gives the equation \(Tx=x(Tx)\).
 
-In the proposed \(\lambda\) conversion replace each parameter by \(\I\).
-Capture-avoiding substitution preserves \(\beta\) steps. It preserves the
-\(\eta\) condition because \(\I\) is closed. Each parameter in the chain
-now disappears by \(\beta\) contraction. If \(w\) contains \(r\) copies of
-\(x\), the result is \(Y' x=x^r(Y' x)\) for a closed BMI term \(Y'\).
-Chen’s theorem rules this out for every \(r\geq 1\).
-A chain of \(r\) copies of \(x\) gives Chen’s open case.
+\subsection{Observations at finite addresses}
 
-Lean performs each substitution by abstracting both sides over the same
-index, applying both to \(\I\) and contracting. Only the endpoints need a
-common finite bound on the parameter indices. Intermediate terms are
-unrestricted.
+\begin{definition}\label{def:bt}
+An address is a finite sequence of child indices starting at zero,
+with the empty sequence denoting the root. We use ordinary B\"ohm
+trees as in~\cite[Definition~10.1.4]{barendregt}. Given a lambda
+term \(t\), seek a \(\beta\) reduct in head normal form
+\[
+   \lambda a_1\ldots a_n.\,y\,u_0\cdots u_{k-1},
+\]
+where \(y\) is a variable and \(n,k\geq0\). Record \(n,y,k\) at the
+root, respecting the binding of \(y\). For \(0\leq i<k\), continue at
+child \(i\) with \(u_i\) in the extended binding context. Other children
+are absent. If no head normal form is reachable, record \(\bot\) at
+the root, with all descendants absent. Write \(\BT(t)\) for the
+resulting function on addresses.
+\end{definition}
 
-\subhead{How to build a solution when x is absent}
-For the empty chain choose \(Y=\B\) and take zero steps. Otherwise form
-\(f\) by starting at the last letter and composing the preceding letters
-on the left with \(\B\). Then \(f\,t\many w[t]\). Set \(g=\B\,f\) and
-\(Y=\M\,(\B\,g\,\M)\). Neither uses \(x\).
-The two steps on \hyperlink{page.1}{page 1} give \(Y\many g\,Y\), so
-\displaybox{Y\,x \many g\,Y\,x = \B\,f\,Y\,x \to f\,(Y\,x) \many w[Y\,x].}
+\begin{example}
+In \(\lambda a.\,a\,x\,(\M\M)\) the root binds one variable and has
+two children. Child~\(0\) has head \(x\). Child~\(1\) is present and
+labelled \(\bot\), since \(\M\M\) only contracts to itself.
+Child~\(2\) is absent.
+\end{example}
 
-For \(w=z\) with \(z\ne x\), take \(Y=\M\,(\B\,(\B\,z)\,\M)\).
-Then \(R\many z\,R\). The free parameter \(z\) is essential here.
-Inserting \(x\) to ask for \(R=z\,(x\,R)\) rules out every candidate.
+\begin{lemma}\label{lem:bt}
+The observations in \cref{def:bt} are well defined and invariant under
+\(\beta\)-conversion.
+\end{lemma}
 
-\paperpage{TWO CHAINS}{When can two chains agree?}
-
-Take two finite chains \(p\) and \(q\) of variables. Can we choose an
-\(x\)-free BMI term \(Y\), with parameters allowed, so that
-\(p[Y\,x]=q[Y\,x]\) under \(\beta\) or \(\beta\eta\) conversion?
-
-\textbf{Cancel the matching outer variables.} A solution exists exactly
-when at least one chain is then empty and the rest contains no \(x\).
-If both are empty, every candidate works.
-
-\subhead{The position of x matters}
-Let \(R=Y\,x\) and \(z\ne x\). Compare these two equations after cancellation.
-\displaybox{\begin{alignedat}{3}
- x\,R &= x\,(z\,R) &\quad &\Longleftrightarrow\quad R=z\,R
-   &\qquad &\text{possible}\\[3bp]
- z\,R &= z\,(x\,R) & &\Longleftrightarrow\quad R=x\,R
-   & &\text{impossible}
-\end{alignedat}}
-The witness on \hyperlink{page.5}{page 5} solves the first equation.
-In the second, cancelling \(z\) leaves the original obstruction.
-
-\subhead{Why cancellation works}
-Suppose \(a\,u\) and \(b\,v\) are convertible, where \(a,b\) are free
-variables. By Church--Rosser both reduce to a common term. Every step
-must occur inside the argument, so the head of the common term is both
-\(a\) and \(b\). Hence \(a=b\) and \(u,v\) are convertible.
-
-Repeat until one chain ends or two heads disagree. Different heads are
-impossible. If one chain ends, the one-chain test applies in either order.
-Conversely, restore the cancelled variables around a solution by congruence.
-This proof uses symmetric conversion. A directed path need not reverse.
-
-For each fixed \(x\)-free \(Y\), it follows that all \(x^n(Y\,x)\) are
-pairwise distinct under both conversions.
-
-\subhead{What Lean checks}
-\href{https://github.com/google-deepmind/formal-papers-2026/tree/704d409a167f1834d9c4b31e8c03bba27373ed83/arxiv/2609.21765}{Google DeepMind’s formalization}
-uses named free variables. To translate into
-\href{https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2}{Chen’s syntax},
-our \code{Bridge.encode} keeps \(x\) and bound indices. It maps a parameter
-numbered \(k\) at depth \(d\) to index \(k+d\). This preserves \(\beta\)
-and \(\eta\) steps under binders. The open-case proof uses \code{closeVars} to replace
-one index at a time by \(\I\), as on \hyperlink{page.5}{page 5}.
-
-Lean checks the negative answer to Imamura’s Problem 5.1 as formulated
-by DeepMind. It also checks the two-chain theorem with natural numbers
-for parameter names.
-
-\paperpage{BÖHM TREES}{Why the infinite trees agree}
-
-Statman’s \(T=\B\,\M\,(\B\,(\B\,\M)\,\B)\) fails the \(\beta\eta\)
-equation, yet its two sides have identical ordinary Böhm trees. Thus
-\(T\) works in any theory identifying terms with equal Böhm trees.
-\displaybox{\BT(T\,x)=\BT(x\,(T\,x))=x\,(x\,(x\,\cdots))}
-
-\subhead{How to read a tree}
-Following
-\href{https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/LambdaCalculus/Barendregt1984TheLambdaCalculus.ItsSyntax\%2BSemantics.RevisedEdition.pdf\#page=117}{Barendregt, Definition 10.1.4},
-an address is a finite list of child numbers starting from zero.
-The empty address is the root. Seek a \(\beta\) reduct in head normal form,
-which has this shape for a variable \(y\).
-\displaybox{\lambda a_1\ldots a_n.\,y\,u_0\ldots u_{k-1}}
-
-Record \(n,y,k\). The tree stores raw de Bruijn indices. A separate
-scope check counts binders along the path to resolve each index. Child \(i\) is the tree
-of \(u_i\) for \(0\leq i<k\). Other children are absent. A term with no
-head normal form gives a bottom node with no children. For example, in
-\(\lambda a.a\,x\,(\M\,\M)\), child 0 is \(x\), child 1 is bottom because
-\(\M\,\M\) only contracts to itself, and child 2 is absent.
-
-\subhead{Why the choice of reduct is harmless}
+\begin{proof}
 Every \(\beta\) step from a head normal form acts inside one argument.
-Church--Rosser joins any two head normal forms of \(\beta\)-convertible terms.
-At the join their labels and arities agree, and corresponding arguments are
-\(\beta\)-convertible. The same argument preserves existence of a head
-normal form. Induction on the length of the address now shows that the
-choice of reduct cannot change any observation.
+Hence every reduct retains the leading abstractions, head and arity.
+If \(t=_\beta t'\) and \(t\) reaches a head normal form, confluence
+gives a common reduct of that form and \(t'\). Thus \(t'\) also
+reaches a head normal form. Moreover any two choices of head normal
+form have a common reduct, so their labels agree up to renaming and
+their corresponding arguments are \(\beta\)-convertible. Induction on
+the length of an address proves both assertions, including the cases
+of bottom and absent children.
+\end{proof}
 
-\subhead{Apply the test to T}
-\hyperlink{page.3}{Page 3} gives every finite prefix \(x^n\) around a remainder. The standalone
-proof uses \(\beta\) conversion for the rounds. The integrated proof also
-verifies the forward paths. For any address, take one more head than its
-length. If every child number is zero, we reach \(x\) with one child and no
-new binder. Any other address leaves the tree. Adding one \(x\) changes
-none of these answers. Conversely, an infinite unary tree forces a reduct
-\(x\,u\) with the same tree at \(u\). Repeating gives every finite prefix
-by forward \(\beta\) reduction.
+We retain the leading abstractions and arities. In particular there
+is no quotient by \(\eta\). For example, \(y\) and \(\lambda a.y a\)
+for \(a\ne y\) have different root labels.
 
-The closed term \(T\) exposes \(\lambda a.\M\,((\B\,(\B\,\M)\,\B)\,a)\)
-in two \(\beta\) steps. Its body is \(\beta\)-equal to \(T\,a\). Lean checks the equation above
-and proves that every head of the closed tree refers to the same outer
-binder.
+\begin{proposition}\label{prop:unary}
+For any free variable \(y\), the following conditions on \(t\) are
+equivalent.
+\begin{enumerate}
+\item \(\BT(t)\) is the infinite unary tree \(y(y(y\cdots))\).
+\item For each \(n\geq0\) there is \(u\) with \(t\bRed y^n u\).
+\item For each \(n\geq0\) there is \(u\) with \(t=_\beta y^n u\).
+\end{enumerate}
+\end{proposition}
 
-\par\medskip
-{\sffamily\fontsize{9.6bp}{13bp}\selectfont\color{muted}
-Codex prepared this note and the additional Lean proofs.
-\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/formal}{Lean sources}
-and \href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/reviews/README.md}{internal AI reviews}
-are available. Human review is pending. We make no priority claim.\par}
-\label{lastpage}
+\begin{proof}
+In the first case the root forces a reduct \(y u\) with the same tree
+at \(u\). Repeating this argument inside the argument position gives
+the second condition, which implies the third. Conversely, fix an
+address of length \(m\) and use the third condition with \(n=m+1\).
+By \cref{lem:bt} we may read the address in \(y^n u\). A sequence of
+zeros reaches a node with head \(y\), one child and no new binder.
+Any other address leaves the tree. This determines every observation.
+\end{proof}
+
+\begin{theorem}[Statman's term]\label{thm:statman}
+The lambda translations satisfy
+\[
+  \BT(Tx)=\BT(x(Tx))=x(x(x\cdots)),\qquad Tx\ne_{\beta\eta}x(Tx).
+\]
+The closed tree \(\BT(T)\) is \(\lambda a.\,a(a(a\cdots))\).
+All heads in this tree refer to the single outer binder.
+\end{theorem}
+
+\begin{proof}
+\Cref{prop:rounds,prop:unary} give the unary tree for \(Tx\). Adding
+one more \(x\) preserves every observation. Since \(T\) is a closed
+\(\BM\) term, \cref{cor:powers} gives the inequation.
+For the closed calculation put \(D=\B(\B\M)\B\). Two \(\beta\) steps
+on \(T=\B\M D\) expose \(\lambda a.\,\M(Da)\). Its body is
+\(\beta\)-equal to \(Ta\), whose tree is unary with head \(a\).
+Placing this body under the abstraction binds that head at the root.
+Every later node adds zero binders, so the same binder is in scope
+at every valid address.
+\end{proof}
+
+Thus any lambda theory identifying terms with equal ordinary B\"ohm
+trees validates the equation for \(T\). This implication uses only the
+stated property of the theory. We do not construct or classify models
+of such theories. Nor does the example make ordinary tree equality
+invariant under \(\eta\).
+
+\appendix
+
+\section{Formal verification and reproducibility}\label{sec:verification}
+
+\subsection{Proof dependencies}
+
+The Lean development combines two independently released formalizations.
+Google DeepMind~\cite{deepmind} formalized Imamura's weak result.
+Chen~\cite{chen} formalized the closed obstruction and the confluence
+results used here. We replay both and supply the open-parameter step,
+the connection between their encodings, the chain criteria and the
+calculation of the infinite tree. Tian and Norrish~\cite{tian} offer
+a separate mechanization of B\"ohm trees in HOL4. Our Lean development
+does not depend on their code.
+
+The source for \cref{thm:chen} is
+\href{https://github.com/jeffchen006/bm-fixed-point-combinator/blob/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/lean/min2/TBeta/Main.lean\#L34}{\texttt{TBeta.no\_fix\_xr}}.
+Its Boolean argument selects \(\beta\) when false and \(\beta\eta\)
+when true. The account in \cref{sec:lambda} is a proof outline.
+The replay checks the complete proof. For the weak result, the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/sources/deepmind/Papers/arxiv_2609_21765/MainTheorem.lean\#L1018}{\(\BMI\) theorem}
+and its
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/sources/deepmind/Papers/arxiv_2609_21765/MainTheorem.lean\#L1036}{\(\BM\) restriction}
+come directly from the pinned DeepMind development.
+
+\subsection{Variables and scope}
+
+DeepMind uses names for free variables and indices for bound ones.
+Chen's syntax has a distinguished free symbol \(x\) and numerical
+indices. At binder depth \(d\), our translation preserves bound indices
+and sends \(x\) to the distinguished symbol. A parameter numbered \(k\)
+becomes index \(k+d\). Shift and substitution lemmas show that the map
+preserves both kinds of contraction, including under binders. To refute
+an equation, preservation in this direction suffices.
+
+Lean checks \cref{thm:two} in Chen's syntax. The predicate
+\texttt{Param} describes the terms built by application from the
+translated atoms and numbered parameters, excluding \(x\). A letter
+of type \texttt{Option Nat} is either \(x\) or a parameter \(z_k\).
+The extension to arbitrary name sets in \cref{sec:classification} is a
+paper argument. The one-chain criterion and the distinctness of depths
+are also checked for arbitrary variable types in the named syntax.
+
+In the proof of \cref{lem:erase}, \texttt{closeVars} instantiates the
+first free index with \(\I\) and iterates. Each instantiation respects
+conversion by abstracting both sides over the index, applying both
+abstractions to \(\I\), and contracting. A single finite bound on the
+indices of the endpoints suffices, even for repeated or nonconsecutive
+indices. This yields, in particular, the literal negation of the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/sources/deepmind/Papers/arxiv_2609_21765/Examples.lean\#L1232}{proposition encoding Problem~5.1}.
+That proposition explicitly requires a nonempty variable supply.
+
+The tree function stores raw de Bruijn indices. A separate scope
+calculation counts the binders along the path to resolve each index.
+The function uses classical choice to select a head normal form when
+one exists. \Cref{lem:bt} justifies independence of that choice.
+There is no assumed decision procedure for head normalization. The
+third condition of \cref{prop:unary} at \(y=x\) is Chen's predicate
+\texttt{Alive}. The standalone proof of \cref{thm:statman} uses
+\(\beta\)-conversion for the rounds, via the private lemma
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/formal/Statman.lean\#L53}{\texttt{reach\_round}}.
+The integrated proof translates the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/sources/deepmind/Papers/arxiv_2609_21765/Examples.lean\#L564}{forward weak reductions}
+in \cref{prop:rounds} into forward \(\beta\) reductions. The two
+encodings of the translated term agree by definitional equality.
+
+% Each link is pinned to the unchanged proof sources, independently of this paper.
+\newcommand{\leanref}[3]{\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/formal/#1.lean\#L#2}{\texttt{#3}}}
+
+\begin{table}[tbp]
+  \centering
+  \setlength{\abovecaptionskip}{0pt}
+  \setlength{\belowcaptionskip}{6pt}
+  \caption{Selected Lean declarations. Each name links to its definition.}
+  \label{tab:formal}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Mathematical statement & Declaration in the project \\
+    \midrule
+    Open case of \cref{cor:powers} & \leanref{Prefix}{94}{open\_no\_fix} \\
+    Transfer to named variables & \leanref{Bridge}{160}{no\_beta}, \leanref{Bridge}{165}{no\_betaEta} \\
+    Imamura's Problem 5.1 & \leanref{Bridge}{182}{problem\_5\_1} \\
+    Directed weak reductions & \leanref{Weak}{15}{bm\_directed}, \leanref{Weak}{21}{bmi\_directed} \\
+    \Cref{ex:bii} & \leanref{Weak}{125}{bii\_gap} \\
+    \Cref{thm:one} & \leanref{Words}{118}{Heads.classification} \\
+    \Cref{thm:two}, numbered parameters & \leanref{Compare}{77}{compare\_words} \\
+    \Cref{cor:depths}, both encodings & \leanref{Compare}{90}{distinct\_depths}, \leanref{Bridge}{149}{depth\_eq} \\
+    \Cref{lem:bt,prop:unary} & \leanref{Boehm}{156}{bt\_beta}, \leanref{Boehm}{283}{unary\_iff}, \leanref{Boehm}{300}{alive\_iff} \\
+    \Cref{prop:rounds} and separation & \leanref{Weak}{133}{statman\_boundary} \\
+    \Cref{thm:statman}, applied term & \leanref{Statman}{61}{statman\_unary}, \leanref{Weak}{147}{statman\_boehm} \\
+    Closed tree and binding & \leanref{Statman}{89}{statman\_closed}, \leanref{Bindings}{43}{statman\_binding} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Replay}
+
+\Cref{tab:formal} identifies the main declarations in the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/formal}{Lean sources accompanying the earlier paper}.
+The linked declarations use those unchanged proof files.
+In a checkout of the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega}{repository},
+use Python~3.9 or later, Git and the two pinned Lean toolchains.
+From the root, run
+\begin{verbatim}
+python3 scripts/verify.py standalone --compare
+python3 scripts/verify.py integrated --compare
+\end{verbatim}
+The first run uses Lean~4.33.1 and Chen's archive. The second uses
+Lean~4.36.0 with both developments and fetches missing pinned packages.
+Each builds in a fresh directory, checks the exact axiom sets and
+replays the root and imports with
+\texttt{leanchecker --fresh}. The
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/results}{saved results}
+cover 29 distinct declarations in the standalone run and 56 in the
+integrated run. Of the latter, 49 use \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}, three use only
+\texttt{propext} and \texttt{Quot.sound}, two use only \texttt{propext}
+and two use none. No audited declaration uses another axiom.
+
+\paragraph{Authorship and review.}
+Codex prepared this manuscript and the additional Lean proofs. The
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/reviews/README.md}{earlier internal reviews}
+were conducted by AI systems. Human peer review is pending. We make no
+claim of priority for the chain criteria.
+
+\begingroup
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
 \end{document}

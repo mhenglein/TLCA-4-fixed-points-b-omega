@@ -32,3 +32,13 @@ Two internal AI reviews covered [the observation semantics](../formal/Boehm.lean
 - The Lean reviewer confirmed that the tree observations use β head normal forms. Ordinary trees need not be η-invariant. The tree proof uses β conversion for the rounds. The earlier directed theorem gives actual β reductions in the named translation. The cross-check identifies the two presentations of T by definition.
 
 The follow-up reviews were read-only for the Lean sources. One reviewer also prepared the first workflow draft. The final workflow uses the Linux Lean archives directly. Human review is deferred.
+
+## Article review
+
+On 13 December 2026 two independent AI readers examined the new [article](../paper/tlca-4.tex). Both worked read-only. The mathematical reader read the text first, then compared it with the [previous edition](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/paper/tlca-4.tex) and the formal results. A second reader checked the Lean statements, dependencies, links and exact axiom counts.
+
+- **Weak conversion.** The article now defines the trace of a terminating run by its final normal form. It explains how adding a prefix shifts each recorded pair and why the two terminal counts of x differ by r.
+- **Which terms Lean covers.** The one-chain witness needs only B, M and parameters. The Lean two-chain theorem uses x and numbered parameters. Section 3 also gives the argument for arbitrary variable names on paper. The [named depth theorem](../formal/Bridge.lean#L149) applies to any variable type.
+- **Statman’s example.** The appendix links the [standalone rounds](../formal/Statman.lean#L53) using β conversion and the [forward weak reductions](../sources/deepmind/Papers/arxiv_2609_21765/Examples.lean#L564) used for the [forward β result](../formal/Weak.lean#L133). It distinguishes the earlier release links from the pinned declaration links.
+
+Both readers rechecked the relevant changes and reported no remaining discrepancy in those passages. The proof inputs and saved axiom reports are unchanged. Human peer review is deferred.

@@ -1,42 +1,32 @@
 # Fixed points from B and ω
 
-**[Read the paper (PDF)](output/pdf/tlca-4.pdf)** · [LaTeX source](paper/tlca-4.tex) · [Standalone source ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-source.zip) · [Lean proofs](formal/) · [Verification guide](STATE.md)
+**[Read the paper (PDF)](output/pdf/tlca-4.pdf)** · [LaTeX](paper/tlca-4.tex) · [Standalone source ZIP](output/tlca-4-source.zip) · [Lean proofs](formal/) · [Verification record](STATE.md)
 
-[TLCA Problem 4](https://tlca.di.unito.it/opltlca/opltlcasu11.html) asks whether B and ω can build one expression `Y` that finds a fixed point of any input `x`.
+[TLCA Problem 4](https://tlca.di.unito.it/opltlca/opltlcasu11.html) asks whether a closed term `Y` built from B and ω can satisfy `Y x = x (Y x)` for a fresh variable `x`.
 
-**No.** Choose `Y` before seeing `x`, and the equation `Y x = x (Y x)` is impossible. Adding the identity I still gives no solution.
+**No.** This remains impossible with the identity I and parameters distinct from `x`. [Takuma Imamura](https://arxiv.org/abs/2609.21765v3) proved this for weak conversion. [Zhiyang Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) proved it for β and βη conversion.
 
-- **Prior work.** [Takuma Imamura](https://arxiv.org/abs/2609.21765v3) proved this for weak conversion. [Zhiyang Chen](https://github.com/jeffchen006/bm-fixed-point-combinator/tree/4a36e8bfdf6176d596aadbad60d4154e11afb5fc) proved it for β and βη conversion of the corresponding λ terms.
-- **Our contribution.** We classify chains of variables, verify Chen’s handwritten step for terms with parameters, and formalize [Statman’s infinite Böhm tree](formal/Statman.lean).
-- **Status.** Lean checks all three negative results and the infinite tree example. [Human review is pending](reviews/README.md). We make no priority claim.
+## Which chains have a solution?
 
-## Which chains work?
+Write `R = Y x`. Choose `Y` for each equation, using any variables except `x`. Read chains outside in, so `w = zxu` gives `w[R] = z (x (u R))`.
 
-Allow `Y` to use variables other than `x`, such as `z`. Write `R = Y x`.
+- **[One chain](formal/Words.lean#L110)** has a solution `R = w[R]` exactly when `w` omits `x`. After λ translation, replacing parameters by I [reduces the chain to a power of x](formal/Prefix.lean#L117). Chen rules out positive powers. Otherwise B, ω and the chain’s letters suffice for forward weak reduction. For example, `Y = ω (B (B z) ω)` gives `R →* z R`.
+- **[Two chains](formal/Words.lean#L164)** under β or βη conversion agree for some `Y` exactly when one extends the other by a suffix omitting `x`. The suffix may be empty. Thus `x R = x (z R)` works, while `z R = z (x R)` fails.
 
-[One chain](formal/Words.lean) can give back `R` exactly when it leaves out `x`. For example, `Y = ω (B (B z) ω)` gives `R = z R`.
+Lean checks both criteria for arbitrary names, [characterizes additive weights](formal/Words.lean#L139) and formalizes Chen’s handwritten step for parameters. [Statman’s example](formal/Statman.lean) shows that equal infinite Böhm trees need not imply βη equality.
 
-For [two chains](formal/Compare.lean), cancel matching outer variables. Under β or βη conversion, a solution exists exactly when one chain is then empty and the rest contains no `x`.
+## Replay
 
-| Equation | Can it hold? | Reason |
-| --- | --- | --- |
-| `x R = x (z R)` | Yes | Cancel `x`. The example above gives `R = z R`. |
-| `z R = z (x R)` | No | Cancel `z`. That leaves the original problem. |
-
-Lean checks the one-chain criterion for any variable names and the two-chain criterion for numbered parameters. Section 3 proves both criteria for arbitrary variable names. Section 6 shows how two terms can have identical infinite Böhm trees and still differ under βη conversion. Appendix A links the results to their Lean declarations.
-
-## Reproduce the work
-
-The standalone ZIP contains the [manuscript](paper/tlca-4.tex) and [bibliography](paper/references.bib). Unzip it and run `SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted tlca-4.tex` with Tectonic 0.17.0.
-
-From the repository root, use Python 3.9+ and Tectonic 0.17.0. Add `--check` to compare a fresh build with the published PDF.
+Use Python 3.9+, Git, Lean 4.33.1 and 4.36.0, and Tectonic 0.17.0. The checks include Chen’s Lean proofs and Google DeepMind’s formalization of Imamura’s result.
 
 ```sh
-python3 scripts/render.py
+python3 scripts/verify.py all --compare
+python3 scripts/render.py --check
+python3 scripts/package.py
 ```
 
-With both [Lean toolchains installed](STATE.md#replay-the-proofs), run `python3 scripts/verify.py all --compare`.
+From the standalone ZIP, extract both files together and run `SOURCE_DATE_EPOCH=1797206400 tectonic --untrusted tlca-4.tex`.
 
-[GitHub checks](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/workflows/verify.yml) · [Portable ZIP](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/raw/refs/heads/main/output/tlca-4-local.zip) · [Sources and attribution](sources/README.md) · [Internal AI reviews](reviews/README.md)
+[Setup and results](STATE.md#replay-the-proofs) · [Portable ZIP](output/tlca-4-local.zip) · [GitHub checks](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/actions/workflows/verify.yml) · [Sources and attribution](sources/README.md)
 
-Codex prepared the paper and additional Lean proofs. The checks replay Google DeepMind’s formalization of Imamura’s proof and Chen’s Lean development.
+Codex prepared the paper and additional proofs. [Human review is pending](reviews/README.md). No priority is claimed.

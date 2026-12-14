@@ -159,7 +159,17 @@
       "Quot.sound",
       "propext"
     ],
+    "TLCA4.Heads.additive_returns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "TLCA4.Heads.classification": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Heads.compare_chains": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -170,6 +180,11 @@
       "propext"
     ],
     "TLCA4.Heads.impossible": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.Heads.necessary_named": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -211,12 +226,22 @@
       "Quot.sound",
       "propext"
     ],
+    "TLCA4.copies_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "TLCA4.distinct_depths": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "TLCA4.open_no_fix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TLCA4.return_count_zero": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -301,15 +326,15 @@
   "sha256": {
     "formal/Bindings.lean": "c61a8ff60ef0fcd1cc0917bbb14ce72f0736a5de66973572111e4490213a009e",
     "formal/Boehm.lean": "4229ee0d4e409aad8a0aa3a0dbde05f0f68fa109caaca185ba330b881f7a24e8",
-    "formal/Bridge.lean": "c410a8749072bdc138101091ebf0414b622dbba28c5e87d3a88761cb5626b1fb",
-    "formal/CheckIntegrated.lean": "abc8d97d6b578990b6483e67b4814d611daf0cc2599dbd4c645a0e08c4f3c223",
-    "formal/CheckStandalone.lean": "e83b6331d51238b552585b717465287ca8971c18a1839352316d63da9d7067e4",
-    "formal/Compare.lean": "9287c96e3c864dc7668a7068ea3d209d72de974ef1ef2b01fb090bfb8eab65e3",
-    "formal/Prefix.lean": "7db5fc593f7cd134f5704243451beeea3e6f6290df5de1d829bafa9e09b59bd0",
+    "formal/Bridge.lean": "e0e7bb6f9b8fb8c9e9a6eaf1e9c3322d2bd9a6c0f67e3837f28c7ede2bbe3b8d",
+    "formal/CheckIntegrated.lean": "d33d7c4b0137e22a87414bbe6ddec83783eee90420a434f18d0247f05b620f98",
+    "formal/CheckStandalone.lean": "7f373898d4e82af332791665299d63ef6fd97bf0f265bc026ae9a23a75cb55e1",
+    "formal/Compare.lean": "a30fd65a458087e2163ec4c78e4adfef2c469f33528fff00c7b0dd463d735fe2",
+    "formal/Prefix.lean": "3ccf14c03fa292d8c257ebbe83c9f180ec141bba759224e15f97b778ded537c6",
     "formal/Statman.lean": "4c9f6f1935946d197fc3ef143c2a1e6c6722de0764a5cd5d4ad7fb7dc6cf19fe",
-    "formal/Weak.lean": "35743c2426aae68d0a2b8091f7e189d4e3699a12d4ea5a75e1ac63d2f5064880",
-    "formal/Words.lean": "b8e8b7e0bd3e9685b6414c2d9c6a53ffabeff5ac8d548445d4d217e0a36e2487",
-    "scripts/verify.py": "c13dae77fe76cddeedbed8a4defafe029552948ef7b64ebe94dc8e8fa0575b6a",
+    "formal/Weak.lean": "20f1c8f0f1f30bee582c2f5024553151102a4df01bc95183dfd176caf3a2a1a8",
+    "formal/Words.lean": "ee8ad48b5634b8bd4e87279075b00459058c8c750fe7859644af8be3b3594b36",
+    "scripts/verify.py": "321940f5bb333f3b43ba919c1b8d9302b2b473e262899fd9a277d6be8dbcd534",
     "sources/deepmind.sha256": "fc2221facc5008f2f5c3c53c493a0ad36447ad73e5c41f0d53ab10a1de38eec2",
     "sources/min2_final5.tar.gz": "70d869915b1294807708ba0835bc73cc8ffa9dc35ed74276a53dcadf2443acab"
   }

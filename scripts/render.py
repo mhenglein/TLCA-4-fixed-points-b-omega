@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the TLCA 4 paper from LaTeX or check the published PDF byte for byte."""
+"""Build the TLCA 4 paper from LaTeX or check the repository PDF byte for byte."""
 import argparse
 import os
 from pathlib import Path
@@ -26,7 +26,7 @@ def main():
         for source in (SOURCE, BIB):
             shutil.copyfile(source, tmp / source.name)
         # Fix the PDF timestamp and keep the input filename independent of the checkout.
-        env = dict(os.environ, SOURCE_DATE_EPOCH="1797120000", RAYON_NUM_THREADS="1", TMPDIR=folder)
+        env = dict(os.environ, SOURCE_DATE_EPOCH="1797206400", RAYON_NUM_THREADS="1", TMPDIR=folder)
         env.setdefault("TECTONIC_CACHE_DIR", str(WORK / "tectonic-cache"))
         cmd = ["tectonic", "--untrusted", "--keep-logs"]
         if args.only_cached:
@@ -46,7 +46,7 @@ def main():
         if args.check:
             if not PDF.is_file() or built.read_bytes() != PDF.read_bytes():
                 raise SystemExit("PDF mismatch. Check the toolchain and rebuild with scripts/render.py")
-            print("PASS: clean LaTeX build matches the published PDF byte for byte")
+            print("PASS: clean LaTeX build matches the repository PDF byte for byte")
         else:
             PDF.parent.mkdir(parents=True, exist_ok=True)
             built.replace(PDF)

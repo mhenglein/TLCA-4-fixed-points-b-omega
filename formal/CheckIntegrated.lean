@@ -30,6 +30,30 @@ example : ¬ Solves (LamEq true) (0 : Nat) [7,0,2] := by
 example : Solves (ReflTransGen (WeakRed bmBasis)) (0 : Nat) [7,2] :=
   construct 0 _ (by simp)
 
+-- The arbitrary-name result has no enumeration or decidable equality assumption.
+example {V : Type _} (e : Bool) (x : V) (p q : List V) :
+    (∃ t : BMI V, t.XFree x ∧ LamEq e (prepend p (t.app (.var x)))
+      (prepend q (t.app (.var x)))) ↔ ∃ w, x ∉ w ∧ (q = p ++ w ∨ p = q ++ w) :=
+  compare_chains e x p q
+
+-- Normalization picks out the x count, even if vanishing is required only for BM.
+example {V : Type _} [DecidableEq V] (x : V) (d : List V → Nat)
+    (add : ∀ u v, d (u ++ v) = d u + d v) (unit : d [x] = 1)
+    (zero : ∀ w, Solves (ReflTransGen (WeakRed bmBasis)) x w → d w = 0) (w : List V) :
+    d w = w.count x := by
+  simpa [unit] using (additive_returns x d add).mp zero w
+
+-- Equal x counts do not suffice when the next two heads differ.
+example (e : Bool) : ¬ ∃ t : BMI Nat, t.XFree 0 ∧ LamEq e
+    (prepend [0,7] (t.app (.var 0))) (prepend [0,2] (t.app (.var 0))) := by
+  rw [compare_chains]
+  simp
+
+-- The longer side may be on the left. Its suffix may repeat a parameter.
+example (e : Bool) : ∃ t : BMI Nat, t.XFree 0 ∧ LamEq e
+    (prepend [0,7,2,7] (t.app (.var 0))) (prepend [0] (t.app (.var 0))) :=
+  (compare_chains e 0 _ _).mpr ⟨[7,2,7], by simp, .inr rfl⟩
+
 -- The pointwise fixed point is two contractions, with the same argument
 -- on the right. This checks the spelling of M (= omega) and B directly.
 example (x : Nat) : ReflTransGen (WeakRed bmiBasis)
@@ -61,6 +85,9 @@ example (x : Nat) : ReflTransGen (WeakRed bmiBasis)
 #print axioms TLCA4.Weak.bii_gap
 #print axioms TLCA4.Weak.statman_boundary
 #print axioms TLCA4.Weak.statman_boehm
+#print axioms TLCA4.Heads.necessary_named
 #print axioms TLCA4.Heads.impossible
 #print axioms TLCA4.Heads.construct
 #print axioms TLCA4.Heads.classification
+#print axioms TLCA4.Heads.compare_chains
+#print axioms TLCA4.Heads.additive_returns

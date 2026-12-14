@@ -36,14 +36,10 @@ theorem closeVars_conv {e : Bool} {s t : Term} (h : Conv e s t) (n : Nat) :
 
 theorem closeVars_app (n : Nat) (s t : Term) :
     closeVars n (s ⋄ t) = closeVars n s ⋄ closeVars n t := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [closeVars, ih, Term.subst, closeVars, closeVars]
+  induction n <;> simp_all only [closeVars, Term.subst]
 
 theorem closeVars_x (n : Nat) : closeVars n .x = .x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [closeVars, ih]; rfl
+  induction n <;> simp_all only [closeVars, Term.subst]
 
 theorem closeVars_atom (n : Nat) (a : Atom) : closeVars n a.term = a.term := by
   induction n with
@@ -56,15 +52,11 @@ theorem closeVars_var (k n : Nat) :
   | zero => simp [closeVars]
   | succ n ih =>
     rw [closeVars, ih]
-    split
-    · split
-      · rfl
-      · omega
-    · split
-      · have he : k = n := by omega
-        rw [he, Nat.sub_self]; rfl
-      · rw [sv_gt _ (by omega)]
-        congr 1
+    rcases Nat.lt_trichotomy k n with h | rfl | h
+    · simp [h, Nat.lt_succ_of_lt h]; rfl
+    · simp [Term.subst, Term.shift_zero]
+    · simp [Nat.not_lt.mpr h, Nat.not_lt.mpr (Nat.le_of_lt h), sv_gt _ (show 0 < k-n by omega),
+        Nat.sub_sub]
 
 /-- The threshold is finite even for repeated and nonconsecutive indices. -/
 theorem Param.closedAfter {t : Term} (h : Param t) :
@@ -75,9 +67,7 @@ theorem Param.closedAfter {t : Term} (h : Param t) :
   | i => exact ⟨0, .atom .I, rfl, fun n _ => closeVars_atom n .I⟩
   | var k =>
     refine ⟨k+1, .atom .I, rfl, fun n hn => ?_⟩
-    rw [closeVars_var]; split
-    · rfl
-    · omega
+    simp [closeVars_var, show k < n from hn, Y]
   | app _ _ ihf iha =>
     obtain ⟨N, p, hp, ep⟩ := ihf
     obtain ⟨K, q, hq, eq⟩ := iha
@@ -86,39 +76,27 @@ theorem Param.closedAfter {t : Term} (h : Param t) :
     · rw [closeVars_app, ep n (by omega), eq n (by omega)]; rfl
 
 theorem closeVars_xp (n r : Nat) (a : Term) : closeVars n (xp r a) = xp r (closeVars n a) := by
-  induction r with
-  | zero => rfl
-  | succ r ih => rw [xp, closeVars_app, closeVars_x, ih]; rfl
-
-/-- Chen's open case. No closure assumption and no bound on the parameter indices. -/
-theorem open_no_fix (e : Bool) {t : Term} (h : Param t) {r : Nat} (hr : 1 ≤ r) :
-    ¬ Conv e (t ⋄ .x) (xp r (t ⋄ .x)) := by
-  intro eq
-  obtain ⟨N, p, hp, ep⟩ := h.closedAfter
-  have bad := closeVars_conv eq N
-  rw [closeVars_xp, closeVars_app, closeVars_x, ep N (Nat.le_refl _)] at bad
-  exact no_fix_xr e p hp hr bad
+  induction r <;> simp_all only [xp, closeVars_app, closeVars_x]
 
 /-- Here none is x, and some i is the free parameter with index i. -/
 def head : Option Nat → Term
   | none => .x
   | some k => .var k
 
-def wrap : List (Option Nat) → Term → Term
+abbrev Word := List (Option Nat)
+
+def wrap : Word → Term → Term
   | [], a => a
   | l :: w, a => head l ⋄ wrap w a
 
-def copies : List (Option Nat) → Nat
-  | [] => 0
-  | none :: w => copies w + 1
-  | some _ :: w => copies w
+def copies (w : Word) := w.count none
 
-theorem copies_pos (w : List (Option Nat)) : 1 ≤ copies w ↔ none ∈ w := by
-  induction w with
-  | nil => simp [copies]
-  | cons a w ih => cases a <;> simp [copies, ih]
+theorem copies_pos (w : Word) : 1 ≤ copies w ↔ none ∈ w := List.count_pos_iff
 
-theorem collapse (e : Bool) (w : List (Option Nat)) :
+theorem wrap_replicate (n : Nat) (a : Term) : wrap (List.replicate n none) a = xp n a := by
+  induction n <;> simp_all only [List.replicate_zero, List.replicate_succ, wrap, head, xp]
+
+theorem collapse (e : Bool) (w : Word) :
     ∃ N, ∀ n, N ≤ n → ∀ a, Conv e (closeVars n (wrap w a)) (xp (copies w) (closeVars n a)) := by
   induction w with
   | nil => exact ⟨0, fun _ _ _ => .refl _⟩
@@ -127,42 +105,49 @@ theorem collapse (e : Bool) (w : List (Option Nat)) :
     cases l with
     | none =>
       refine ⟨N, fun n hn a => ?_⟩
-      rw [wrap, head, closeVars_app, closeVars_x]
+      rw [wrap, head, closeVars_app, closeVars_x, copies, List.count_cons_self]
       exact .appR _ (h n hn a)
     | some k =>
       refine ⟨max N (k+1), fun n hn a => ?_⟩
-      rw [wrap, head, closeVars_app, closeVars_var]
-      split
-      · exact .trans (conv_I _ _) (h n (by omega) a)
-      · omega
+      simp [wrap, head, closeVars_app, closeVars_var, show k < n by omega, copies]
+      exact .trans (conv_I _ _) (h n (by omega) a)
 
-/-- A single occurrence of x anywhere in the string suffices. -/
-theorem mixed_no_fix (e : Bool) {t : Term} (ht : Param t)
-    {w : List (Option Nat)} (hw : none ∈ w) :
-    ¬ Conv e (t ⋄ .x) (wrap w (t ⋄ .x)) := by
-  intro h
+/-- A chain that returns to the same input has zero x heads.
+    Only the two endpoints need a common bound on their indices. -/
+theorem return_count_zero {e : Bool} {t : Term} (ht : Param t) {w : Word}
+    (h : Conv e (t ⋄ .x) (wrap w (t ⋄ .x))) : copies w = 0 := by
   obtain ⟨N, p, hp, ep⟩ := ht.closedAfter
   obtain ⟨K, hk⟩ := collapse e w
   let n := max N K
   have bad := (closeVars_conv h n).trans (hk n (Nat.le_max_right ..) _)
   rw [closeVars_app, closeVars_x, ep n (Nat.le_max_left ..)] at bad
-  exact no_fix_xr e p hp ((copies_pos _).mpr hw) bad
+  exact Nat.eq_zero_of_not_pos fun hr => no_fix_xr e p hp hr bad
+
+theorem mixed_no_fix (e : Bool) {t : Term} (ht : Param t) {w : Word} (hw : none ∈ w) :
+    ¬ Conv e (t ⋄ .x) (wrap w (t ⋄ .x)) :=
+  fun h => Nat.ne_of_gt ((copies_pos w).mpr hw) (return_count_zero ht h)
+
+/-- Chen's open case is the constant word of length r. -/
+theorem open_no_fix (e : Bool) {t : Term} (h : Param t) {r : Nat} (hr : 1 ≤ r) :
+    ¬ Conv e (t ⋄ .x) (xp r (t ⋄ .x)) := by
+  rw [← wrap_replicate]
+  exact mixed_no_fix e h (List.mem_replicate.mpr ⟨Nat.ne_of_gt hr, rfl⟩)
 
 /-- The opposite case has an explicit witness. Compose the word on the right. -/
-def compose : List (Option Nat) → Term
+def compose : Word → Term
   | [] => Atom.I.term
   | l :: w => Atom.B.term ⋄ head l ⋄ compose w
 
-theorem compose_param {w : List (Option Nat)} (h : none ∉ w) : Param (compose w) := by
+theorem compose_param {w : Word} (h : none ∉ w) : Param (compose w) := by
   induction w with
   | nil => exact .i
   | cons l w ih =>
+    rw [List.mem_cons, not_or] at h
     cases l with
-    | none => exact False.elim (h (List.Mem.head _))
-    | some k =>
-      exact .app (.app .b (.var k)) (ih fun m => h (List.Mem.tail _ m))
+    | none => exact False.elim (h.1 rfl)
+    | some k => exact .app (.app .b (.var k)) (ih h.2)
 
-theorem compose_action (e : Bool) (w : List (Option Nat)) (a : Term) :
+theorem compose_action (e : Bool) (w : Word) (a : Term) :
     Conv e (compose w ⋄ a) (wrap w a) := by
   induction w with
   | nil => exact conv_I _ _
@@ -174,19 +159,14 @@ def liftFix (f : Term) : Term :=
 
 theorem liftFix_action (e : Bool) (f a : Term) :
     Conv e (liftFix f ⋄ a) (f ⋄ (liftFix f ⋄ a)) := by
-  let g := Atom.B.term ⋄ f
-  let d := Atom.B.term ⋄ g ⋄ Atom.M.term
-  have h : Conv e (liftFix f) (g ⋄ liftFix f) :=
-    .trans (conv_M e d) (conv_B e g Atom.M.term d)
+  have h : Conv e (liftFix f) (Atom.B.term ⋄ f ⋄ liftFix f) :=
+    .trans (conv_M ..) (conv_B ..)
   exact .trans (.appL _ h) (conv_B ..)
 
-theorem word_criterion (e : Bool) (w : List (Option Nat)) :
+theorem word_criterion (e : Bool) (w : Word) :
     (∃ t, Param t ∧ Conv e (t ⋄ .x) (wrap w (t ⋄ .x))) ↔ none ∉ w := by
-  constructor
-  · rintro ⟨t, ht, h⟩ hw
-    exact mixed_no_fix e ht hw h
-  · intro hw
-    exact ⟨liftFix (compose w), .app .m (.app (.app .b (.app .b (compose_param hw))) .m),
-      .trans (liftFix_action ..) (compose_action ..)⟩
+  refine ⟨fun ⟨_, ht, h⟩ hw => mixed_no_fix e ht hw h, fun hw => ?_⟩
+  exact ⟨liftFix (compose w), .app .m (.app (.app .b (.app .b (compose_param hw))) .m),
+    .trans (liftFix_action ..) (compose_action ..)⟩
 
 end TLCA4

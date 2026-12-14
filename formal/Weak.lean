@@ -41,38 +41,28 @@ private theorem raw_agrees (t : BMI V) :
   | const a =>
     obtain ⟨a, ha⟩ := a
     rcases mem_bmiBasis_iff.mp ha with rfl | rfl | rfl <;> rfl
-  | app _ _ ih₁ ih₂ =>
-    simp only [CombTerm.mapConst_app, raw, toLambdaBMI, ih₁, ih₂]
+  | app _ _ ih₁ ih₂ => exact congrArg₂ LambdaTerm.app ih₁ ih₂
 
 private theorem shift_raw (t : CombTerm CombConst V) (k : Nat) :
     (raw t).shift1 k = raw t := by
   induction t with
   | var => rfl
   | const a => cases a <;> rfl
-  | app _ _ ih₁ ih₂ => simp only [raw, LambdaTerm.shift1, ih₁, ih₂]
+  | app _ _ ih₁ ih₂ => exact congrArg₂ LambdaTerm.app ih₁ ih₂
 
 private theorem subst_raw (t : CombTerm CombConst V) (k : Nat) (s : LambdaTerm V) :
     (raw t).subst k s = raw t := by
   induction t with
   | var => rfl
   | const a => cases a <;> rfl
-  | app _ _ ih₁ ih₂ => simp only [raw, LambdaTerm.subst, ih₁, ih₂]
+  | app _ _ ih₁ ih₂ => exact congrArg₂ LambdaTerm.app ih₁ ih₂
 
 private theorem raw_contract {s t : CombTerm CombConst V} (h : Contraction s t) :
     ReflTransGen BetaStep (raw s) (raw t) := by
   open LambdaTerm in
     cases h with
-    | i => exact .single (.beta ..)
-    | m => exact .single (.beta ..)
-    | b a b c =>
-      refine .head (.appLeft (.appLeft (.beta ..))) ?_
-      simp [subst, shift_raw]
-      refine .head (.appLeft (.beta ..)) ?_
-      simp [subst, shift_raw, subst_raw]
-      refine .head (.beta ..) ?_
-      simp [subst, subst_raw, raw]
-      exact .refl
-    | c a b c =>
+    | i | m => exact .single (.beta ..)
+    | b a b c | c a b c =>
       refine .head (.appLeft (.appLeft (.beta ..))) ?_
       simp [subst, shift_raw]
       refine .head (.appLeft (.beta ..)) ?_
@@ -93,18 +83,12 @@ theorem simulate {s t : BMI V} (h : WeakRed bmiBasis s t) :
   | root hc =>
     rw [← raw_agrees, ← raw_agrees]
     exact raw_contract hc
-  | appLeft _ ih =>
-    simp only [toLambdaBMI]
-    exact ih.lift (fun a => LambdaTerm.app a _) (fun _ _ h => BetaStep.appLeft h)
-  | appRight _ ih =>
-    simp only [toLambdaBMI]
-    exact ih.lift (fun a => LambdaTerm.app _ a) (fun _ _ h => BetaStep.appRight h)
+  | appLeft _ ih => exact ih.lift (LambdaTerm.app · _) (fun _ _ h => BetaStep.appLeft h)
+  | appRight _ ih => exact ih.lift (LambdaTerm.app _ ·) (fun _ _ h => BetaStep.appRight h)
 
 theorem simulate_many {s t : BMI V} (h : ReflTransGen (WeakRed bmiBasis) s t) :
-    ReflTransGen BetaStep (toLambdaBMI s) (toLambdaBMI t) := by
-  induction h with
-  | refl => exact .refl
-  | tail _ hs ih => exact ih.trans (simulate hs)
+    ReflTransGen BetaStep (toLambdaBMI s) (toLambdaBMI t) :=
+  h.lift' toLambdaBMI (fun _ _ step => simulate step)
 
 theorem weak_to_beta {s t : BMI V} (h : WeakEq bmiBasis s t) :
     BetaEq (toLambdaBMI s) (toLambdaBMI t) := by
@@ -114,12 +98,8 @@ theorem weak_to_beta {s t : BMI V} (h : WeakEq bmiBasis s t) :
   | symm _ _ _ ih => exact .symm _ _ ih
   | trans _ _ _ _ _ ih₁ ih₂ => exact .trans _ _ _ ih₁ ih₂
 
-theorem beta_to_betaEta {s t : LambdaTerm V} (h : BetaEq s t) : BetaEtaEq s t := by
-  induction h with
-  | rel _ _ hs => exact .rel _ _ (.beta hs)
-  | refl _ => exact .refl _
-  | symm _ _ _ ih => exact .symm _ _ ih
-  | trans _ _ _ _ _ ih₁ ih₂ => exact .trans _ _ _ ih₁ ih₂
+theorem beta_to_betaEta {s t : LambdaTerm V} (h : BetaEq s t) : BetaEtaEq s t :=
+  Relation.EqvGen.mono (fun _ _ step => BetaEtaStep.beta step) s t h
 
 /-- The inclusion is strict already at B I I and I. -/
 theorem bii_gap (x : V) :

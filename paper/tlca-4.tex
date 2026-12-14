@@ -1,5 +1,5 @@
 % Authoritative source for TLCA Problem 4. Keep references.bib beside this file.
-% With Tectonic 0.17.0: SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted tlca-4.tex
+% With Tectonic 0.17.0: SOURCE_DATE_EPOCH=1797206400 tectonic --untrusted tlca-4.tex
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=3cm]{geometry}
 \usepackage{iftex}
@@ -44,7 +44,7 @@
 
 \title{Fixed points from \(\B\) and \(\omega\)}
 \author{Codex}
-\date{13 December 2026}
+\date{14 December 2026}
 
 \begin{document}
 \maketitle
@@ -54,13 +54,13 @@ Can one expression built from composition and self-application select
 a fixed point of every input? Imamura proved that it cannot under weak
 conversion. Chen obtained the same conclusion for \(\beta\)- and
 \(\beta\eta\)-conversion. We consider a more general equation
-\(Yx=w[Yx]\), where \(w\) is a finite chain of variables and \(Y\) may
-use parameters other than \(x\). A solution exists precisely when \(x\)
-is absent from \(w\). For two chains under either lambda conversion,
+\(Yx=w[Yx]\), where \(w\) is a finite chain of variables. The term
+\(Y\) must omit \(x\) but may use other variables. A solution exists
+precisely when \(w\) omits \(x\). For two chains under either lambda conversion,
 one chain must extend the other by a suffix omitting \(x\), and this
-condition suffices. We verify these criteria in Lean~4, using numbered
-parameters for the two-chain criterion. We also formalize the passage
-from closed terms to terms with parameters and verify
+condition suffices. We verify both criteria in Lean~4 for arbitrary
+variable names. For a single chain, substituting the identity for
+each parameter leaves only the copies of \(x\). We also verify
 that Statman's example satisfies the fixed-point equation under equality
 of ordinary B\"ohm trees even though it fails under \(\beta\eta\)-conversion.
 \end{abstract}
@@ -118,24 +118,23 @@ forward weak reduction from left to right. It also holds for
 \end{theorem}
 
 \begin{theorem}[Two chains]\label{thm:two}
-Use the alphabet \(x,z_0,z_1,\ldots\) with distinct variables.
+Fix any set of variables containing \(x\).
 Let \(p,q\) be finite words and let \(e\) be \(\beta\) or \(\beta\eta\).
 There exists an \(x\)-free \(\BMI\) term \(Y\) such that
 \(p[Yx]=_e q[Yx]\) if and only if there is a word \(w\) with
 \[
    x\notin w \qquad\text{and}\qquad (q=pw \ \text{or}\ p=qw).
 \]
-An empty suffix is allowed. The proof also applies to arbitrary sets
-of variable names.
+An empty suffix is allowed.
 \end{theorem}
 
 The positive construction in \cref{thm:one} uses only \(\B,\M\) and
 parameters. Consequently its lambda criteria also hold when the
 candidate is restricted to \(\BM\).
 
-The key observation is that replacing every parameter by \(\I\) erases
-its occurrences in the chain. Any occurrence of \(x\) that survives gives
-a positive power of \(x\), which Chen's closed theorem excludes.
+For one chain, necessity follows by counting the \(x\)'s in the word.
+Replacing every parameter by \(\I\) erases the other letters and
+closes \(Y\). Chen's closed theorem forces the count to be zero.
 Conversely, composition realizes a chain of parameters, and
 \eqref{eq:pointwise} supplies a witness. For two chains, confluence
 allows us first to cancel the common prefix.
@@ -197,41 +196,37 @@ convertible terms reduce to a common term~\cite{barendregt,chen}.
 
 \subsection{Eliminating parameters}
 
-Besides confluence, the classifications require only the following
-theorem for closed terms.
+We take one result about closed terms as our starting point.
 
 \begin{theorem}[Chen, closed case {\cite[Theorem~1]{chen}}]\label{thm:chen}
 If \(C\) is a closed \(\BMI\) term and \(r\geq 1\), then
 \(Cx\ne_{\beta\eta}x^r(Cx)\).
 \end{theorem}
 
-We use \cref{thm:chen} as a checked theorem. Chen also gives the
-argument for open terms on paper. We include it in the following more
-general substitution calculation. Let \(|w|_x\) count the occurrences
-of \(x\) in \(w\).
+Chen also gives the open case on paper. The following calculation
+extends his argument to a word \(w\). Write \(|w|_x\) for the number
+of its letters equal to \(x\).
 
-\begin{lemma}[Erasure]\label{lem:erase}
-Let \(Y\) be an \(x\)-free \(\BMI\) term. Replace all parameters of
-\(Y\) by \(\I\) to obtain the closed term \(C\). If
-\(Yx=_{\beta\eta} w[Yx]\), then
+\begin{lemma}[Zero count]\label{lem:erase}
+For any \(x\)-free \(\BMI\) term \(Y\),
 \[
-     Cx=_{\beta\eta}x^{|w|_x}(Cx).
+     Yx=_{\beta\eta} w[Yx] \quad\Longrightarrow\quad |w|_x=0.
 \]
 \end{lemma}
 
 \begin{proof}
-In the lambda terms substitute the closed identity for each free
-variable other than \(x\) occurring in \(Y\) or \(w\). This finite
-substitution preserves conversion. Indeed, after renaming bound
-variables apart, it commutes with a \(\beta\) contraction by the
-substitution lemma. It preserves the side condition of an \(\eta\)
-contraction since the inserted terms have no free variables. It also
-respects contexts, reversal and concatenation of paths.
+Replace each parameter of \(Y\) and \(w\) by \(\I\), leaving \(x\)
+alone. This preserves conversion. Indeed, given \(s=_e t\), abstract
+both sides over a parameter \(z\) and apply both to \(\I\). Contracting
+the two new redexes gives \(s[\I/z]=_e t[\I/z]\). Only the finitely
+many parameters in the endpoints matter.
 
-The left endpoint becomes \(Cx\). On the right, each letter other than
-\(x\) now acts as the identity and disappears by one \(\beta\) step.
-Induction on \(w\) gives the displayed equation. No restriction on the
-variables of intermediate terms is necessary.
+Let \(C\) be the resulting closed term in place of \(Y\). Each letter
+other than \(x\) now disappears in one \(\beta\) step, so
+\[
+     Cx=_{\beta\eta}x^{|w|_x}(Cx).
+\]
+By \cref{thm:chen} the exponent must be zero.
 \end{proof}
 
 \begin{corollary}[Positive powers]\label{cor:powers}
@@ -246,9 +241,10 @@ hold over \(\BM\).
 \end{corollary}
 
 \begin{proof}
-Apply \cref{lem:erase} to the word of \(r\) copies of \(x\).
-\Cref{thm:chen} excludes the resulting equation. The other conclusions
-follow from \eqref{eq:inclusions} and the inclusion of \(\BM\) in \(\BMI\).
+The word consisting of \(r\) copies of \(x\) has count \(r>0\).
+Apply \cref{lem:erase} and \eqref{eq:inclusions}. For \(\BM\), first
+include it in \(\BMI\). The substitution of \(\I\) takes place only
+after lambda translation.
 \end{proof}
 
 This answers Imamura's Problem~5.1~\cite{imamura} negatively. For a
@@ -260,11 +256,8 @@ basis to \(\BM\).
 \subsection{Construction and cancellation}
 
 \begin{proof}[Proof of \cref{thm:one}]
-Each of the six readings of \eqref{eq:one} implies the \(\beta\eta\)
-equation by \eqref{eq:inclusions}. If \(x\in w\), the exponent
-\(|w|_x\) in \cref{lem:erase} is positive, contrary to
-\cref{thm:chen}. Even for the \(\BM\) assertion, identity substitution
-takes place only after passing to the lambda calculus.
+By \eqref{eq:inclusions} every reading implies the \(\beta\eta\)
+equation. Thus \cref{lem:erase} gives \(x\notin w\).
 
 Conversely, assume \(x\notin w\). We construct a witness using just
 \(\B,\M\) and parameters, with a forward weak reduction. For
@@ -281,6 +274,33 @@ applied to \(g\) gives \(Y\wred gY\), whence
 \end{equation}
 This witness works for all six readings.
 \end{proof}
+
+For one chain, it suffices to know whether the count is zero.
+Both answers occur, as \(\varepsilon\) and \(x\) show.
+For any additive weight vanishing on solvable words, the witnesses
+force every letter except \(x\) to have weight zero.
+
+\begin{proposition}[Additive weights]\label{prop:weight}
+Let \(d\) assign natural numbers to words with \(d(uv)=d(u)+d(v)\).
+Then \(d\) vanishes on every word \(w\) admitting an \(x\)-free
+\(\BM\) term \(Y\) with \(Yx\wred w[Yx]\) if and only if
+\[
+   d(w)=|w|_x\,d(x)\qquad\text{for every word }w.
+\]
+\end{proposition}
+
+\begin{proof}
+Every single letter \(z\ne x\) admits the forward witness in
+\eqref{eq:witness}, so \(d(z)=0\). Additivity gives \(d(\varepsilon)=0\)
+and sums the letter weights, leaving just the copies of \(d(x)\).
+Conversely, any such multiple vanishes for every solution in
+\cref{thm:one} by \cref{lem:erase}.
+\end{proof}
+
+Thus the count is the unique such weight with \(d(x)=1\).
+It measures the outer word around the same \(Yx\). A contraction
+inside a term can change its total number of occurrences of \(x\),
+as \(\M x\wstep xx\) illustrates.
 
 \begin{lemma}[Cancellation]\label{lem:cancel}
 Let \(a,b\) be free variables and let \(u,v\) be arbitrary lambda terms.
@@ -325,21 +345,25 @@ excludes the second.
 \end{example}
 
 \begin{corollary}\label{cor:depths}
-For a fixed \(x\)-free \(\BMI\) term \(Y\), the terms \(x^n(Yx)\)
-for \(n\geq 0\) are pairwise distinct under each of \(\beta\)- and
-\(\beta\eta\)-conversion.
+Fix an \(x\)-free \(\BMI\) term \(Y\) and put \(R=Yx\). For
+\(e\in\{\beta,\beta\eta\}\), if \(p[R]=_e q[R]\), then
+\(|p|_x=|q|_x\). In particular the terms \(x^nR\), for \(n\geq0\),
+are pairwise distinct under either conversion.
 \end{corollary}
 
 \begin{proof}
-Two different powers leave a nonempty word of copies of \(x\) after
-cancellation. Apply \cref{thm:two}.
+By \cref{thm:two} the extra suffix contributes zero to the count.
+For powers, the count is the exponent.
 \end{proof}
+
+Equal counts alone do not suffice. If \(z,u\) are distinct parameters,
+then \(zR\ne_e uR\) by \cref{lem:cancel}, even though both counts are zero.
 
 \begin{remark}
 The two-chain proof uses symmetry when it exchanges the two sides.
 It does not classify directed paths between arbitrary chains. The
 criterion also depends on the heads being variables. For instance,
-an arbitrary lambda abstraction in head position can erase its argument.
+\((\lambda a.u)t\) reduces to \(u\) for every \(t\) if \(a\notin\FV(u)\).
 \end{remark}
 
 \section{The weak obstruction}\label{sec:trace}
@@ -602,6 +626,11 @@ We retain the leading abstractions and arities. In particular there
 is no quotient by \(\eta\). For example, \(y\) and \(\lambda a.y a\)
 for \(a\ne y\) have different root labels.
 
+To recognize the tree \(y(y(y\cdots))\) we can inspect one finite
+address at a time. The remainder \(u\) after a prefix of length \(n\)
+may depend on \(n\). Requiring \(u=t\) already for \(n=1\) would give
+the fixed-point equation \(t=_\beta yt\).
+
 \begin{proposition}\label{prop:unary}
 For any free variable \(y\), the following conditions on \(t\) are
 equivalent.
@@ -677,20 +706,23 @@ come directly from the pinned DeepMind development.
 \subsection{Variables and scope}
 
 DeepMind uses names for free variables and indices for bound ones.
-Chen's syntax has a distinguished free symbol \(x\) and numerical
-indices. At binder depth \(d\), our translation preserves bound indices
-and sends \(x\) to the distinguished symbol. A parameter numbered \(k\)
-becomes index \(k+d\). Shift and substitution lemmas show that the map
-preserves both kinds of contraction, including under binders. To refute
-an equation, preservation in this direction suffices.
+Chen's syntax has a distinguished free symbol and numerical indices.
+The predicate \texttt{Param} describes terms built by application
+from the translated atoms and numbered parameters, excluding the
+distinguished symbol.
+Our map preserves bound indices. At binder depth \(d\), it sends
+each free name either to the distinguished symbol or to an index
+\(k+d\), according to its code. Shift and substitution lemmas show
+that every such map preserves both kinds of contraction.
 
-Lean checks \cref{thm:two} in Chen's syntax. The predicate
-\texttt{Param} describes the terms built by application from the
-translated atoms and numbered parameters, excluding \(x\). A letter
-of type \texttt{Option Nat} is either \(x\) or a parameter \(z_k\).
-The extension to arbitrary name sets in \cref{sec:classification} is a
-paper argument. The one-chain criterion and the distinctness of depths
-are also checked for arbitrary variable types in the named syntax.
+For one chain we distinguish \(x\) and give all other names the
+same parameter code. This single map would lose the distinction
+between \(zR\) and \(uR\) above. For two chains we retain the
+conversion for \emph{every} map. At heads \(a,b\) choose a map that
+distinguishes \(a\) from all other names. By \cref{lem:cancel} this
+forces \(a=b\). Cancelling in every map keeps the same hypothesis for
+the tails. When a word runs out, use the map distinguishing \(x\).
+Thus the proof needs no enumeration of the variable set.
 
 In the proof of \cref{lem:erase}, \texttt{closeVars} instantiates the
 first free index with \(\I\) and iterates. Each instantiation respects
@@ -715,14 +747,14 @@ The integrated proof translates the
 in \cref{prop:rounds} into forward \(\beta\) reductions. The two
 encodings of the translated term agree by definitional equality.
 
-% Each link is pinned to the unchanged proof sources, independently of this paper.
+% Historical links locate the original declarations independently of this revision.
 \newcommand{\leanref}[3]{\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/blob/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/formal/#1.lean\#L#2}{\texttt{#3}}}
 
 \begin{table}[tbp]
   \centering
   \setlength{\abovecaptionskip}{0pt}
   \setlength{\belowcaptionskip}{6pt}
-  \caption{Selected Lean declarations. Each name links to its definition.}
+  \caption{Selected Lean statements, linked to their earlier proofs.}
   \label{tab:formal}
   \small
   \begin{tabular}{@{}ll@{}}
@@ -736,7 +768,7 @@ encodings of the translated term agree by definitional equality.
     \Cref{ex:bii} & \leanref{Weak}{125}{bii\_gap} \\
     \Cref{thm:one} & \leanref{Words}{118}{Heads.classification} \\
     \Cref{thm:two}, numbered parameters & \leanref{Compare}{77}{compare\_words} \\
-    \Cref{cor:depths}, both encodings & \leanref{Compare}{90}{distinct\_depths}, \leanref{Bridge}{149}{depth\_eq} \\
+    Powers in \cref{cor:depths} & \leanref{Compare}{90}{distinct\_depths}, \leanref{Bridge}{149}{depth\_eq} \\
     \Cref{lem:bt,prop:unary} & \leanref{Boehm}{156}{bt\_beta}, \leanref{Boehm}{283}{unary\_iff}, \leanref{Boehm}{300}{alive\_iff} \\
     \Cref{prop:rounds} and separation & \leanref{Weak}{133}{statman\_boundary} \\
     \Cref{thm:statman}, applied term & \leanref{Statman}{61}{statman\_unary}, \leanref{Weak}{147}{statman\_boehm} \\
@@ -747,9 +779,17 @@ encodings of the translated term agree by definitional equality.
 
 \subsection{Replay}
 
-\Cref{tab:formal} identifies the main declarations in the
-\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/formal}{Lean sources accompanying the earlier paper}.
-The linked declarations use those unchanged proof files.
+\Cref{tab:formal} links to the
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/d1eb3c086f08fc97dd8c21d9b295c48ef556f6b3/formal}{earlier Lean sources}
+for the statements retained here. In the revised sources,
+\texttt{return\_count\_zero} in \texttt{Prefix.lean} proves
+\cref{lem:erase}. For numbered parameters, \texttt{copies\_eq} in
+\texttt{Compare.lean} gives the count equality of \cref{cor:depths}.
+
+In \texttt{Words.lean}, \texttt{compare\_chains} proves \cref{thm:two}
+for any variable type. The proof of \cref{prop:weight},
+\texttt{additive\_returns}, uses decidable equality to count letters.
+
 In a checkout of the
 \href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega}{repository},
 use Python~3.9 or later, Git and the two pinned Lean toolchains.
@@ -763,9 +803,9 @@ Lean~4.36.0 with both developments and fetches missing pinned packages.
 Each builds in a fresh directory, checks the exact axiom sets and
 replays the root and imports with
 \texttt{leanchecker --fresh}. The
-\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/results}{saved results}
-cover 29 distinct declarations in the standalone run and 56 in the
-integrated run. Of the latter, 49 use \texttt{propext},
+\href{https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/tree/c6b4dc4845ac9f19ca2a7312a0fdfb508ca5e21d/results}{earlier checks}
+covered 29 and 56 distinct declarations, respectively. The revised
+checks cover 31 and 61. Of the latter, 54 use \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}, three use only
 \texttt{propext} and \texttt{Quot.sound}, two use only \texttt{propext}
 and two use none. No audited declaration uses another axiom.

@@ -16,7 +16,7 @@ universe v
 variable {V : Type v}
 abbrev BMI (V : Type v) := CombTerm ↥bmiBasis V
 
-/-- At depth d the fresh symbol is still x and other names become free indices. -/
+/-- At depth d, a name coded none becomes .x and a name coded some k becomes index k+d. -/
 def encode (ρ : V → Option Nat) (d : Nat) : LambdaTerm V → Term
   | .fvar y => match ρ y with
     | none => .x
@@ -38,10 +38,8 @@ theorem encode_shift (t : LambdaTerm V) (c d : Nat) (h : c ≤ d) :
   | bvar i =>
     simp only [LambdaTerm.shift1, encode, Term.shift]
     split <;> split <;> first | rfl | omega
-  | app _ _ ihf iha =>
-    simp only [LambdaTerm.shift1, encode, Term.shift, ihf c d h, iha c d h]
-  | abs _ ih =>
-    simp only [LambdaTerm.shift1, encode, Term.shift, ih (c+1) (d+1) (by omega)]
+  | app _ _ ihf iha => exact congrArg₂ Term.app (ihf c d h) (iha c d h)
+  | abs _ ih => exact congrArg Term.lam (ih (c+1) (d+1) (by omega))
 
 /-- One definition shifts the argument under each binder. The other shifts it
     at the matching index. The hypothesis on s relates these implementations. -/
@@ -53,20 +51,16 @@ theorem encode_subst (t s : LambdaTerm V) (a : Term) (i d : Nat) (hi : i ≤ d)
     simp only [LambdaTerm.subst, encode]
     cases ρ y with
     | none => rfl
-    | some k =>
-      rw [sv_gt a (show i < k + (d+1) by omega)]
-      rfl
+    | some k => exact (sv_gt a (show i < k + (d+1) by omega)).symm
   | bvar k =>
     simp only [LambdaTerm.subst, encode, Term.subst]
     split
     · exact hs
     · split <;> rfl
   | app _ _ ihf iha =>
-    simp only [LambdaTerm.subst, encode, Term.subst, ihf s i d hi hs, iha s i d hi hs]
+    exact congrArg₂ Term.app (ihf s i d hi hs) (iha s i d hi hs)
   | abs _ ih =>
-    simp only [LambdaTerm.subst, encode, Term.subst]
-    congr 1
-    apply ih _ _ _ (by omega)
+    refine congrArg Term.lam (ih (s.shift1 0) (i+1) (d+1) (by omega) ?_)
     rw [encode_shift ρ s 0 d (by omega), hs]
     exact Term.shift_add a i 1 0 0 (by omega) (by omega)
 
@@ -106,33 +100,26 @@ def atZero (t : BMI V) := encode ρ 0 (toLambdaBMI t)
 theorem var_code (y : V) : atZero ρ (.var y) = head (ρ y) := by
   simp only [atZero, toLambdaBMI, encode]; cases ρ y <;> rfl
 
-theorem app_code (t u : BMI V) : atZero ρ (.app t u) = .app (atZero ρ t) (atZero ρ u) := by
-  simp only [atZero, toLambdaBMI, encode]
+theorem app_code (t u : BMI V) : atZero ρ (.app t u) = .app (atZero ρ t) (atZero ρ u) := rfl
 
 theorem params {x : V} (free : ∀ y, y ≠ x → ρ y ≠ none)
     {t : BMI V} (ht : t.XFree x) : Param (atZero ρ t) := by
   induction t with
   | const c =>
     obtain ⟨c, hc⟩ := c
-    rcases mem_bmiBasis_iff.mp hc with rfl | rfl | rfl
-    · exact .b
-    · exact .m
-    · exact .i
+    rcases mem_bmiBasis_iff.mp hc with rfl | rfl | rfl <;> constructor
   | var y =>
     rw [var_code]
-    have hy := free y ((CombTerm.xFree_var_iff x y).mp ht)
-    cases h : ρ y with
-    | none => exact False.elim (hy h)
-    | some k => exact .var k
+    obtain ⟨k, hk⟩ := Option.ne_none_iff_exists'.mp (free y ((CombTerm.xFree_var_iff x y).mp ht))
+    rw [hk]; exact .var k
   | app f a ihf iha =>
     obtain ⟨hf, ha⟩ := (CombTerm.xFree_app_iff ..).mp ht
-    rw [app_code]; exact .app (ihf hf) (iha ha)
+    exact .app (ihf hf) (iha ha)
 
 theorem iter_code {x : V} (hx : ρ x = none) (r : Nat) (a : BMI V) :
     atZero ρ ((CombTerm.var x).iterApp r a) = xp r (atZero ρ a) := by
-  induction r with
-  | zero => rfl
-  | succ n ih => rw [CombTerm.iterApp_succ, app_code, var_code, hx, ih]; rfl
+  induction r <;> simp_all only [CombTerm.iterApp_zero, CombTerm.iterApp_succ,
+    app_code, var_code, head, xp]
 
 /-- These are the upstream conversion relations, with no restriction on
     terms occurring in the middle of the conversion. -/
@@ -146,26 +133,38 @@ theorem project {s t : BMI V} {e : Bool} (h : LamEq e s t) :
   | false => exact convert ρ (R := BetaStep) (fun h => betaStep ρ h 0 false) h
   | true => exact convert ρ (R := BetaEtaStep) (fun h => betaEtaStep ρ h 0) h
 
+/-- Only x needs a separate code to test a return or compare powers. -/
+theorem isolate (x : V) {t : BMI V} (ht : t.XFree x) :
+    ∃ f : V → Option Nat, f x = none ∧ Param (atZero f t) := by
+  classical
+  let f : V → Option Nat := fun y => if y = x then none else some 0
+  exact ⟨f, by simp [f], params f (by intro y hy; simp [f, hy]) ht⟩
+
 theorem depth_eq (e : Bool) (x : V) {t : BMI V} (ht : t.XFree x) (m n : Nat)
     (h : LamEq e ((CombTerm.var x).iterApp m (t.app (.var x)))
       ((CombTerm.var x).iterApp n (t.app (.var x)))) : m = n := by
-  classical
-  let f : V → Option Nat := fun y => if y = x then none else some 0
-  have hx : f x = none := by simp [f]
-  have p := params f (x := x) (by intro y hy; simp [f, hy]) ht
+  obtain ⟨f, hx, p⟩ := isolate x ht
   have c := project f h
   rw [iter_code f hx, iter_code f hx, app_code, var_code, hx] at c
-  exact (distinct_depths (e := e) p m n).mp c
+  exact (distinct_depths p m n).mp c
+
+private theorem no_power (e : Bool) (x : V) {t : BMI V} (ht : t.XFree x) {r : Nat} (hr : 1 ≤ r) :
+    ¬ LamEq e (t.app (.var x)) ((CombTerm.var x).iterApp r (t.app (.var x))) := by
+  intro h
+  obtain ⟨f, hx, p⟩ := isolate x ht
+  have c := project f h
+  rw [iter_code f hx, app_code, var_code, hx] at c
+  exact open_no_fix e p hr c
 
 theorem no_beta (x : V) {t : BMI V} (ht : t.XFree x) {r : Nat} (hr : 1 ≤ r) :
     ¬ BetaEq (toLambdaBMI (t.app (.var x)))
       (toLambdaBMI ((CombTerm.var x).iterApp r (t.app (.var x)))) :=
-  fun h => (Nat.ne_of_lt hr) (depth_eq false x ht 0 r h)
+  no_power false x ht hr
 
 theorem no_betaEta (x : V) {t : BMI V} (ht : t.XFree x) {r : Nat} (hr : 1 ≤ r) :
     ¬ BetaEtaEq (toLambdaBMI (t.app (.var x)))
       (toLambdaBMI ((CombTerm.var x).iterApp r (t.app (.var x)))) :=
-  fun h => (Nat.ne_of_lt hr) (depth_eq true x ht 0 r h)
+  no_power true x ht hr
 
 /-- The original smaller alphabet, embedded without changing its application
     tree or its variables. The switch selects ordinary beta or beta-eta. -/
@@ -176,7 +175,7 @@ theorem bm_no_lambda (e : Bool) (x : V) {t : CombTerm ↥bmBasis V} (ht : t.XFre
   have ht' : (t.liftBasis bmBasis_subset_bmiBasis).XFree x := by
     simpa only [CombTerm.liftBasis_def, CombTerm.xFree_mapConst_iff] using ht
   simp only [CombTerm.liftBasis_iterApp, CombTerm.liftBasis_app, CombTerm.liftBasis_var]
-  exact fun h => (Nat.ne_of_lt hr) (depth_eq e x ht' 0 r h)
+  exact no_power e x ht' hr
 
 /-- Literal negation of the proposition in Google's Examples.lean. -/
 theorem problem_5_1 (V : Type v) : ¬ BMIBetaEtaFixedPointProblem V := by

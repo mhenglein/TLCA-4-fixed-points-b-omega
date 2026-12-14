@@ -34,6 +34,36 @@ and [the scope of the root binder](../formal/Bindings.lean).
 [GitHub Actions](../.github/workflows/verify.yml) runs both pinned verification
 modes and compares the results with the saved receipts.
 
+## Simplification on 14 December 2026
+
+[The zero-count lemma](../formal/Prefix.lean#L117) reduces the case with parameters and
+the negative half of the chain criterion to Chen’s closed result. For
+sufficiency, [the forward construction](../formal/Words.lean#L69) works
+without I. Lean checks [both implications](../formal/Words.lean#L110) and the
+[comparison of two chains](../formal/Words.lean#L164) over arbitrary names.
+[Additivity](../formal/Words.lean#L139) explains exactly when the count is
+unique up to scale. See [the evidence](../STATE.md) and
+[issue 1](https://github.com/mhenglein/TLCA-4-fixed-points-b-omega/issues/1).
+
+The attribution check revisited the [TLCA statement](https://tlca.di.unito.it/opltlca/opltlcasu11.html),
+[Imamura’s v3](https://arxiv.org/abs/2609.21765v3) and
+[Chen’s paper](https://github.com/jeffchen006/bm-fixed-point-combinator/blob/4a36e8bfdf6176d596aadbad60d4154e11afb5fc/paper/paper.tex).
+Chen gives the parameter step on paper. His pinned Lean theorem concerns
+closed terms. The paper source matched his default branch at this check.
+A bounded search for BM and BMI fixed points, βη, variable chains and
+additive invariants does not establish priority. The [earlier source
+record](../sources/README.md) details access limits.
+
+## Open follow-up
+
+Can a direct syntactic invariant separate all βη reducts of C x from those
+of xʳ (C x), for every closed BMI term C and every r > 0, without Chen’s
+copying-shape argument? This shorter independent proof is open here.
+The nonexistence theorem itself is checked. The outer-word count already
+assumes the closed theorem. Imamura’s weak trace distinguishes
+[B I I and I](../formal/Weak.lean#L105) even though they are β-convertible,
+and ordinary Böhm trees fail to separate [Statman’s example](../formal/Statman.lean).
+
 ## Standing publication task
 
 For this and every later update of the project paper, keep the editable

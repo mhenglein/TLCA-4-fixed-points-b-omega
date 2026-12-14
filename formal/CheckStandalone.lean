@@ -26,6 +26,18 @@ example (e : Bool) : ¬ ∃ t, Param t ∧ Conv e
     Compatible [some 2] [some 7] from compare_words e [some 2] [some 7]]
   simp [Compatible]
 
+-- Check both directions at the boundary, independently of the implementation of copies.
+example (e : Bool) : ∃ t, Param t ∧ Conv e (.app t .x) (.app t .x) :=
+  (word_criterion e []).mpr (by simp)
+
+example (e : Bool) (t : Term) (ht : Param t) (w : Word)
+    (h : Conv e (.app t .x) (wrap w (.app t .x))) : w.count none = 0 :=
+  return_count_zero ht h
+
+example (e : Bool) : ¬ ∃ t, Param t ∧ Conv e (.app t .x)
+    (wrap [none, some 7, none, some 7] (.app t .x)) :=
+  fun h => (word_criterion e _).mp h (by simp)
+
 namespace Controls
 open TLCA4.Boehm
 
@@ -107,6 +119,8 @@ end Controls
 #print axioms TBeta.no_fix_xr
 #print axioms TBeta.no_fix_var
 #print axioms TBeta.church_rosser
+#print axioms TLCA4.return_count_zero
+#print axioms TLCA4.copies_eq
 #print axioms TLCA4.open_no_fix
 #print axioms TLCA4.word_criterion
 #print axioms TLCA4.compare_words

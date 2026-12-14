@@ -86,7 +86,7 @@ def run(mode, record, compare):
     out = Path(tempfile.mkdtemp(prefix=mode + "-", dir=WORK))
     print(f"{mode} in {out.relative_to(ROOT)}", flush=True)
     env = dict(os.environ, TMPDIR=str(out), MATHLIB_CACHE_DIR=str(WORK / "cache"),
-               GIT_TERMINAL_PROMPT="0", LEAN_NUM_THREADS="2")
+               GIT_TERMINAL_PROMPT="0", LEAN_NUM_THREADS=os.environ.get("LEAN_NUM_THREADS", "2"))
     for key in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LEAN_TOOLCHAIN"):
         env.pop(key, None)
     key = "LEAN_" + version.replace(".", "_") + "_BIN"
@@ -180,7 +180,7 @@ def run(mode, record, compare):
         output = cmd("lean", "-DwarningAsError=true", "-R", f.parent, "-o", out / (f.stem + ".olean"), f)
         if f.stem.startswith("Check"):
             checks.update(audit(f, output))
-    require(len(checks) == (48 if full else 21), "Local audit count")
+    require(len(checks) == (53 if full else 23), "Local audit count")
     target = inputs[-1].stem
     print(f"Replaying {target} with all imports in a fresh Lean kernel", flush=True)
     replay = cmd("leanchecker", "--fresh", "--verbose", target)
